@@ -27,6 +27,6 @@
     "test:states": "pnpm --filter web exec vitest run test/states.test.ts",
     "test:watchlist": "pnpm --filter web exec vitest run test/watchlist.test.ts",
     "test:a11y": "pnpm --filter web exec vitest run test/a11y.test.ts",
-    "spike": "pnpm --filter web exec tsx scripts/spike.ts"
+    "spike": "pnpm --filter web exec tsx --env-file=.env scripts/spike.ts"
   }
 }
