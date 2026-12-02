@@ -51,17 +51,18 @@ export function coinGeckoTrust(tokenInfo?: any, market?: any): CoinGeckoTrust {
 export function ownTrustScore(t: CoinGeckoTrust, smartMoneyCount?: number): OwnScore {
   const factors: string[] = [];
   let known = 0, total = 0; let score = 0;
-  const add = (cond: boolean | undefined, w: number, label: string) => { total += w; if (cond === true) { score += w; known++; factors.push("+ " + label); } else if (cond === false) { factors.push("- " + label); known++; } else { factors.push("? " + label); } };
+  let unknown = 0;
+  const add = (cond: boolean | undefined, w: number, label: string) => { if (cond === true) { score += w; total += w; known++; factors.push("+ " + label); } else if (cond === false) { total += w; known++; factors.push("- " + label); } else { unknown++; factors.push("? " + label); } };
   add(t.gtVerified, 8, "GT verified");
   add(typeof t.gtScore === "number" ? t.gtScore >= 70 : undefined, 10, "GT score >= 70");
-  add(t.isHoneypot === false, 12, "not honeypot (unknown counts against)");
+  add(t.isHoneypot === false ? true : t.isHoneypot === true ? false : undefined, 12, "not honeypot (unknown is not proof of safety)");
   add(t.mintAuthorityRevoked, 8, "mint authority revoked");
   add(t.freezeAuthorityRevoked, 8, "freeze authority revoked");
   add(typeof t.top10HoldersPct === "number" ? t.top10HoldersPct < 50 : undefined, 8, "top10 holders < 50%");
   add(typeof t.trustScore === "number" ? t.trustScore > 0 : undefined, 6, "venue trust score present");
   if (typeof smartMoneyCount === "number") { total += 6; if (smartMoneyCount > 0) { score += 6; factors.push("+ smart money present"); } else factors.push("- no smart money"); known++; }
   const value = total ? Math.round((score / total) * 100) : undefined;
-  const confidence = total === 0 ? "unknown" : known / (factors.length || 1) > 0.6 ? "medium" : "low";
+  const confidence = known === 0 ? "unknown" : known / (known + unknown) > 0.6 ? "medium" : "low";
   return { label: OWN_SCORE_LABEL, methodology: "Weighted sum over available verified signals; missing safety data lowers confidence; never a guarantee; not advice; not a CoinGecko field.", value, confidence, factors, notAdvice: true };
 }
 
