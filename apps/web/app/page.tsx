@@ -56,7 +56,7 @@ export default function NewsHome() {
           </article>
         ))}
       </div>
-      <p className="notadvice">Data: SoSoValue. News recent ~7 days; honest no-news; not fabricated; not advice. News filtered to Solana where matched; unmatched feed shown honestly.</p>
+      <p className="notadvice">Data: SoSoValue. News recent ~7 days; honest no-news; not fabricated; not advice; what-changed + not hype + macro/regulatory + no unverified AI; source-linked; NOT CoinGecko endorsement. News filtered to Solana where matched; unmatched feed shown honestly. Details handled with CoinGecko + Nansen.</p>
     </section>
   );
 }
