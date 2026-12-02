@@ -1,0 +1,32 @@
+{
+  "name": "verified-solana-research-desk",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "packageManager": "pnpm@11.1.1",
+  "scripts": {
+    "typecheck": "pnpm --filter web exec tsc --noEmit",
+    "build": "pnpm --filter web build",
+    "test": "pnpm --filter web test",
+    "test:proxy": "pnpm --filter web exec vitest run test/proxy.test.ts",
+    "test:coingecko": "pnpm --filter web exec vitest run test/coingecko.test.ts",
+    "test:sosovalue": "pnpm --filter web exec vitest run test/sosovalue.test.ts",
+    "test:nansen": "pnpm --filter web exec vitest run test/nansen.test.ts",
+    "test:near": "pnpm --filter web exec vitest run test/near.test.ts",
+    "test:perps": "pnpm --filter web exec vitest run test/perps.test.ts",
+    "test:core": "pnpm --filter web exec vitest run test/core.test.ts",
+    "test:news-ui": "pnpm --filter web exec vitest run test/news-ui.test.ts",
+    "test:token": "pnpm --filter web exec vitest run test/token.test.ts",
+    "test:wallet": "pnpm --filter web exec vitest run test/wallet.test.ts",
+    "test:tokenized": "pnpm --filter web exec vitest run test/tokenized.test.ts",
+    "test:smart-money": "pnpm --filter web exec vitest run test/smart-money.test.ts",
+    "test:memo": "pnpm --filter web exec vitest run test/memo.test.ts",
+    "test:proof": "pnpm --filter web exec vitest run test/proof.test.ts",
+    "test:states": "pnpm --filter web exec vitest run test/states.test.ts",
+    "test:watchlist": "pnpm --filter web exec vitest run test/watchlist.test.ts",
+    "test:a11y": "pnpm --filter web exec vitest run test/a11y.test.ts",
+    "spike": "pnpm --filter web exec tsx scripts/spike.ts"
+  }
+}
