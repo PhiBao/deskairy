@@ -47,6 +47,14 @@
 - **AI tools used:** developed with an AI coding agent; spec/steering/planning in `~/common/discovery/long-tail/` (AGENTS/FOUNDER + `build/`); **Near-AI used in-product** for confidential verified synthesis; **no CoinGecko data resale; no endorsement claims.** 
 
 ## Architecture
+- **Diagrams (answer real questions; not decoration):**
+
+![deskairy architecture — sources → server proxy → fusion → confidential synthesis → verify; keys server-side; read-only; verification ≠ truth](docs/diagrams/architecture.svg)
+
+![deskairy trust — every number → source; verification checks hardware + signed reply, NOT truth; own scoring not a CoinGecko field; not advice; not endorsed; no resale; Powered by Coingecko](docs/diagrams/trust-provenance.svg)
+
+(Interactive HTML versions: [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html), [`docs/diagrams/trust-provenance.html`](docs/diagrams/trust-provenance.html); made with `diagram-design`.)
+
 - **See `docs/diagrams/`.** **Backend needed** (keys + orchestration + rate-limit + verification + own scoring + optional persistence; not sophistication). **TS/Node + pnpm + React + Next.js (app router) + serverless/edge; server proxy `/api/*` allowlist; no key in client; no key to Near; no DB core.** 
 - `apps/web` Next app + `app/api/*`; `apps/web/lib/allowlist`; `packages/core` canonical+own scoring+provenance+types+disclaimer; `packages/sources` coingecko/sosovalue/nansen/near/solana-perps; `packages/verify` Near verification + secret hygiene. **Data flow** in diagrams. 
 
