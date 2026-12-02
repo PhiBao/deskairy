@@ -49,11 +49,11 @@
 ## Architecture
 - **Diagrams (answer real questions; not decoration):**
 
-![deskairy architecture — sources → server proxy → fusion → confidential synthesis → verify; keys server-side; read-only; verification ≠ truth](docs/diagrams/architecture.svg)
+![deskairy architecture — sources → server proxy → fusion → confidential synthesis → verify; keys server-side; read-only; verification ≠ truth](docs/diagrams/architecture.png)
 
-![deskairy trust — every number → source; verification checks hardware + signed reply, NOT truth; own scoring not a CoinGecko field; not advice; not endorsed; no resale; Powered by Coingecko](docs/diagrams/trust-provenance.svg)
+![deskairy trust — every number → source; verification checks hardware + signed reply, NOT truth; own scoring not a CoinGecko field; not advice; not endorsed; no resale; Powered by Coingecko](docs/diagrams/trust-provenance.png)
 
-(Interactive HTML versions: [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html), [`docs/diagrams/trust-provenance.html`](docs/diagrams/trust-provenance.html); made with `diagram-design`.)
+(Standalone SVG versions: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.svg), [`docs/diagrams/trust-provenance.svg`](docs/diagrams/trust-provenance.svg); interactive HTML: [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html), [`docs/diagrams/trust-provenance.html`](docs/diagrams/trust-provenance.html); made with `diagram-design`.)
 
 - **See `docs/diagrams/`.** **Backend needed** (keys + orchestration + rate-limit + verification + own scoring + optional persistence; not sophistication). **TS/Node + pnpm + React + Next.js (app router) + serverless/edge; server proxy `/api/*` allowlist; no key in client; no key to Near; no DB core.** 
 - `apps/web` Next app + `app/api/*`; `apps/web/lib/allowlist`; `packages/core` canonical+own scoring+provenance+types+disclaimer; `packages/sources` coingecko/sosovalue/nansen/near/solana-perps; `packages/verify` Near verification + secret hygiene. **Data flow** in diagrams. 
