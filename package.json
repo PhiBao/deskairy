@@ -1,5 +1,5 @@
 {
-  "name": "verified-solana-research-desk",
+  "name": "deskairy",
   "private": true,
   "workspaces": [
     "apps/*",

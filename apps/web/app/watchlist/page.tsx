@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const KEY = "vsrd.watchlist";
+const KEY = "deskairy.watchlist";
 interface Item { id: string; kind: "token" | "wallet" | "tokenized"; note?: string; }
 
 export default function WatchlistPage() {

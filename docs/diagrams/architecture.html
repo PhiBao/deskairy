@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Architecture — deskairy</title>
+<style>body{background:#f7f5f1;color:#0e1116;font-family:ui-sans-serif,system-ui,sans-serif;margin:24px}h1{font-size:20px}.muted{color:#5a6172;font-size:13px}.wrap{overflow-x:auto;border:1px solid #e2ded6;border-radius:10px;background:#fff;padding:12px}</style></head><body>
+<h1>Architecture: sources → proxy → fusion → confidential synthesis → verify</h1>
+<p class="muted">Question answered: how are CoinGecko + Nansen + SoSoValue + Near-AI composed, and where are keys protected + output verified? Keys server-side only; read-only; verification ≠ truth.</p>
+<div class="wrap"><svg role="img" aria-labelledby="arch-title arch-desc" viewBox="0 0 920 360" min-width="920" width="100%" font-family="ui-sans-serif,system-ui,sans-serif">
+<title id="arch-title">deskairy architecture</title>
+<desc id="arch-desc">User calls Next.js app which uses a server-side allowlisted proxy to reach CoinGecko core, Nansen, SoSoValue, Near-AI and Solana-perp links; keys server-side; own scoring and provenance; Near-AI confidential synthesis; verification checks hardware and signed reply not truth; output not advice, not endorsed, attributed.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5a6172"/></marker></defs>
+<!-- arrows before boxes -->
+<path d="M150 180 H210" stroke="#5a6172" fill="none" marker-end="url(#a)"/>
+<path d="M420 180 H480" stroke="#5a6172" fill="none" marker-end="url(#a)"/>
+<path d="M700 180 H760" stroke="#5a6172" fill="none" marker-end="url(#a)"/>
+<path d="M590 150 V90 H480 V150" stroke="#5a6172" fill="none" marker-end="url(#a)"/>
+<!-- keys -->
+<rect x="480" y="300" width="220" height="44" rx="6" fill="#0f7b6c"/><text x="590" y="327" text-anchor="middle" fill="#fff" font-size="12">keys server-side (.env; not client; not Near)</text>
+<path d="M590 300 V250" stroke="#0f7b6c" fill="none" marker-end="url(#a)"/>
+<!-- boxes -->
+<rect x="20" y="150" width="130" height="60" rx="6" fill="#fff" stroke="#0e1116"/><text x="85" y="178" text-anchor="middle" font-size="13">User</text><text x="85" y="196" text-anchor="middle" font-size="10" fill="#5a6172">token/wallet/narrative</text>
+<rect x="210" y="140" width="210" height="80" rx="6" fill="#fff" stroke="#1f4fd8"/><text x="315" y="172" text-anchor="middle" font-size="13" font-weight="600">Next.js app</text><text x="315" y="190" text-anchor="middle" font-size="10" fill="#5a6172">read-only screens</text><text x="315" y="206" text-anchor="middle" font-size="10" fill="#5a6172">news homepage</text>
+<rect x="480" y="140" width="220" height="110" rx="6" fill="#fff" stroke="#1f4fd8" stroke-width="2"/><text x="590" y="168" text-anchor="middle" font-size="13" font-weight="600">server proxy /api/*</text><text x="590" y="186" text-anchor="middle" font-size="10" fill="#5a6172">allowlist; no key in client</text><text x="590" y="202" text-anchor="middle" font-size="10" fill="#5a6172">fan-out; rate-limit; backoff</text><text x="590" y="218" text-anchor="middle" font-size="10" fill="#5a6172">fusion + own scoring + provenance</text>
+<!-- sources -->
+<rect x="760" y="150" width="140" height="60" rx="6" fill="#fff" stroke="#0e1116"/><text x="830" y="176" text-anchor="middle" font-size="12" font-weight="600">Output</text><text x="830" y="193" text-anchor="middle" font-size="9" fill="#5a6172">+ verify panel</text>
+<rect x="480" y="40" width="220" height="70" rx="6" fill="#fff" stroke="#0f7b6c"/><text x="590" y="64" text-anchor="middle" font-size="12" font-weight="600">Near-AI confidential</text><text x="590" y="80" text-anchor="middle" font-size="10" fill="#5a6172">TEE synthesis; no key sent</text><text x="590" y="95" text-anchor="middle" font-size="9" fill="#5a6172">verify hardware + signed reply ≠ truth</text>
+<rect x="20" y="270" width="150" height="44" rx="6" fill="#fff" stroke="#0e1116"/><text x="95" y="297" text-anchor="middle" font-size="11">CoinGecko CORE</text>
+<rect x="180" y="270" width="110" height="44" rx="6" fill="#fff" stroke="#0e1116"/><text x="235" y="297" text-anchor="middle" font-size="11">Nansen</text>
+<rect x="300" y="270" width="110" height="44" rx="6" fill="#fff" stroke="#0e1116"/><text x="355" y="297" text-anchor="middle" font-size="11">SoSoValue</text>
+<rect x="420" y="270" width="110" height="44" rx="6" fill="#fff" stroke="#0e1116"/><text x="475" y="297" text-anchor="middle" font-size="11">Solana-perps</text>
+<path d="M590 250 V290" stroke="#5a6172" fill="none"/><path d="M475 270 V250" stroke="#5a6172" fill="none"/><path d="M355 270 V250" stroke="#5a6172" fill="none"/><path d="M235 270 V250" stroke="#5a6172" fill="none"/><path d="M95 270 V250" stroke="#5a6172" fill="none"/><path d="M95 250 H475" stroke="#5a6172" fill="none" marker-end="url(#a)"/>
+<!-- notes -->
+<text x="20" y="340" font-size="11" fill="#5a6172">Not advice · not CoinGecko endorsement · no data resale · Powered by Coingecko · own scoring not a CoinGecko field · no webhooks-in-hackathon · read-only · Solana.</text>
+</svg></div></body></html>

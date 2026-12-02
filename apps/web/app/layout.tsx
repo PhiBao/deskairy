@@ -2,8 +2,8 @@ import "./globals.css";
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "Verified Solana Research Desk",
-  description: "CoinGecko-core verified, source-linked, confidential Solana research. News homepage. Not investment advice. Not CoinGecko endorsement.",
+  title: "deskairy",
+  description: "deskairy — CoinGecko-core verified, source-linked, confidential Solana research. News homepage. Not investment advice. Not CoinGecko endorsement.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -11,7 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <header className="topbar">
-          <a href="/" className="brand">Verified Solana Research Desk</a>
+          <a href="/" className="brand">deskairy</a>
           <nav className="nav">
             <a href="/">News</a>
             <a href="/smart-money">Smart money</a>
