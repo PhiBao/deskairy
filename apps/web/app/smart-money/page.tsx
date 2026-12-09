@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { tickerAnalyzeHref, isRwaTicker } from "@workspace/core";
 
 export default function SmartMoneyPage() {
   const [d, setD] = useState<any>(null); const [loading, setLoading] = useState(true);
@@ -14,7 +15,7 @@ export default function SmartMoneyPage() {
       <div className="news">
         {list.map((x: any, i: number) => (
           <div className="news-item" key={i}>
-            <strong>{x.token_symbol || x.token_address}</strong> <span className="src">{x.token_address}</span>
+            <strong>{x.token_symbol ? <a href={tickerAnalyzeHref(x.token_symbol)}>{x.token_symbol}</a> : x.token_address}</strong>{x.token_symbol && isRwaTicker(x.token_symbol) ? <span className="badge trust" style={{marginLeft:6}}>RWA</span> : null} <span className="src">{x.token_address}</span>
             <div className="news-meta"><span>value ${num(x.value_usd)}</span><span>24h {num(x.balance_24h_percent_change)}</span><span>holders {x.holders_count ?? "unknown"}</span><span>{x.chain}</span></div>
           </div>
         ))}

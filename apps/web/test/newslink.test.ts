@@ -22,3 +22,23 @@ describe("entity-linked news (matched_currencies/tags/mint; no regex; honest unl
     expect(isSolanaCurrencySymbol("BTC")).toBe(false);
   });
 });
+
+import { categoryLabel, extractTickers, tickerAnalyzeHref, isRwaTicker } from "@workspace/core";
+describe("human labels + ticker chips (RWA analyze links)", () => {
+  it("category labels are words, never raw numbers", () => {
+    expect(categoryLabel(1)).toBe("News"); expect(categoryLabel(2)).toBe("Research");
+    expect(categoryLabel(13)).toBe("Crypto stocks"); expect(categoryLabel(99)).toBe("News");
+    expect(categoryLabel(1, "coingecko")).toBe("CoinGecko News");
+    for (const c of [1,2,3,4,5,7,13]) expect(categoryLabel(c)).not.toMatch(/^\d+$/);
+  });
+  it("extracts tickers from matched_currencies + cashtags + known RWA in title", () => {
+    const t = extractTickers({ matched_currencies: [{ symbol: "SOL" }], tags: ["nvda"], title: "AAPL and SPCX move, $TSLA up" });
+    expect(t).toContain("SOL"); expect(t).toContain("AAPL"); expect(t).toContain("SPCX"); expect(t).toContain("TSLA");
+  });
+  it("RWA tickers link to tokenized analyze page; crypto to token page", () => {
+    expect(tickerAnalyzeHref("SPCX")).toBe("/tokenized/spacex");
+    expect(tickerAnalyzeHref("AAPL")).toBe("/tokenized/apple");
+    expect(tickerAnalyzeHref("SOL")).toBe("/token/solana");
+    expect(isRwaTicker("NVDA")).toBe(true); expect(isRwaTicker("SOL")).toBe(false);
+  });
+});

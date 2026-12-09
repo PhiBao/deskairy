@@ -4,21 +4,52 @@ import WalletConnect from "../components/WalletConnect";
 
 export const metadata = {
   title: "deskairy",
-  description: "deskairy — CoinGecko-core verified, source-linked, confidential Solana research. News homepage. Not investment advice. Not CoinGecko endorsement.",
+  description: "deskairy — CoinGecko-core verified, source-linked, confidential Solana research. From Bitcoin to tokenized stocks on Solana. News homepage. Not investment advice. Not CoinGecko endorsement.",
 };
+
+const STRIP: { sym: string; href: string; rwa?: boolean }[] = [
+  { sym: "SOL", href: "/token/solana" },
+  { sym: "BTC", href: "/token/bitcoin" },
+  { sym: "ETH", href: "/token/ethereum" },
+  { sym: "AAPL", href: "/tokenized/apple", rwa: true },
+  { sym: "SPCX", href: "/tokenized/spacex", rwa: true },
+  { sym: "NVDA", href: "/tokenized/nvidia", rwa: true },
+  { sym: "TSLA", href: "/tokenized/tesla", rwa: true },
+  { sym: "QQQ", href: "/tokenized/invesco-qqq-etf", rwa: true },
+  { sym: "GLD", href: "/tokenized/spdr-gold-shares", rwa: true },
+  { sym: "USDC", href: "/token/usd-coin" },
+];
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+      </head>
       <body>
         <header className="topbar">
-          <a href="/" className="brand">deskairy</a>
-          <nav className="nav">
-            <a href="/">News</a>
-            <a href="/smart-money">Smart money</a>
-            <a href="/watchlist">Watchlist</a>
-            <WalletConnect />
-          </nav>
+          <div className="topbar-inner">
+            <a href="/" className="brand" aria-label="deskairy home">
+              <span className="brand-mark"><img src="/icon.svg" alt="" width="20" height="20" /></span>
+              <span>deskairy<span className="brand-sub" style={{ display: "block" }}>Verified Solana research</span></span>
+            </a>
+            <nav className="nav" aria-label="Primary">
+              <a href="/">News</a>
+              <a href="/smart-money">Smart money</a>
+              <a href="/watchlist">Watchlist</a>
+              <WalletConnect />
+            </nav>
+          </div>
+          <div className="ticker-strip" aria-label="Quick analyze tickers">
+            <div className="ticker-strip-inner">
+              <span className="strip-label">Bitcoin → tokenized stocks on Solana</span>
+              {STRIP.map(t => (
+                <a key={t.sym} className="ticker-chip" href={t.href}>{t.sym}{t.rwa ? <span className="rwa-tag">RWA</span> : null}</a>
+              ))}
+            </div>
+          </div>
         </header>
         <main className="main">{children}</main>
         <footer className="footer">

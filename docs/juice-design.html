@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>deskairy — Solana Research Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Grounds */
+      --bg-page: #0d0d0d;
+      --bg-deep: #080808;
+      --bg-panel: #121212;
+      --bg-panel-alt: #111111;
+      --bg-field: #161616;
+      --bg-search: #242424;
+      --bg-table-head: #2c2c2c;
+      --bg-paper: #f7f7f7;
+
+      /* Ink */
+      --ink-primary: #eeeeee;
+      --ink-white: #ffffff;
+      --ink-secondary: #999999;
+      --ink-nav: #888888;
+      --ink-muted: #777777;
+      --ink-subtle: #666666;
+      --ink-legal: #555555;
+      --ink-paper: #0d0d0d;
+      --ink-dark-btn: #111111;
+
+      /* Rules & Borders */
+      --rule-subtle: #202020;
+      --rule-medium: #222222;
+      --rule-table: #292929;
+      --rule-chip: #2a2a2a;
+      --rule-panel: #333333;
+
+      /* Interactive Surfaces */
+      --btn-dark-bg: #232323;
+      --btn-dark-hover: #1e1e1e;
+      --btn-dark-border: #333333;
+      --focus-ring: #eeeeee;
+
+      /* Live Data & Accents */
+      --gain: #2f9e63;
+      --gain-bg: rgba(47, 158, 99, 0.12);
+      --loss: #d25555;
+      --loss-bg: rgba(210, 85, 85, 0.12);
+      --funding-line: #3d8fe0;
+      --funding-fill: #102331;
+      --solana: #8b5cf6;
+      --spcx: #e0a536;
+
+      /* Typography */
+      --font-serif: "Libre Caslon Text", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Type Scale */
+      --text-wordmark: 27px;
+      --text-h1: 38px;
+      --text-h2: 24px;
+      --text-card-title: 18px;
+      --text-body: 14px;
+      --text-sm: 13px;
+      --text-xs: 12px;
+      --text-2xs: 11px;
+
+      /* Spacing */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --container-max: 1328px;
+      --header-h: 58px;
+
+      /* Radii */
+      --radius-none: 0px;
+      --radius-pill: 24px;
+      --radius-full: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Interactive Affordances */
+    button, a, [role="button"], .chip, .nav-link, .ticker-chip {
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 100ms ease;
+    }
+
+    button:active, .chip:active, .ticker-chip:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    input[type="text"], input[type="search"] {
+      cursor: text;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background-color: var(--bg-page);
+      border-bottom: 1px solid var(--rule-subtle);
+      display: flex;
+      align-items: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-6);
+    }
+
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: var(--text-wordmark);
+      font-weight: 400;
+      letter-spacing: -1.4px;
+      color: var(--ink-primary);
+      text-decoration: none;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .primary-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      padding: var(--space-2) 0;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 400;
+      color: var(--ink-nav);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .nav-link:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-link.is-active {
+      color: var(--ink-primary);
+      border-bottom-color: var(--ink-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      height: 38px;
+      padding: 0 var(--space-4);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 400;
+      border-radius: var(--radius-none);
+      border: 1px solid var(--btn-dark-border);
+      background-color: var(--btn-dark-bg);
+      color: var(--ink-white);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--btn-dark-hover);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-wallet {
+      background-color: var(--btn-dark-bg);
+      border-color: var(--rule-panel);
+      color: var(--ink-white);
+    }
+
+    .btn-wallet.is-connected {
+      border-color: var(--gain);
+      color: var(--ink-primary);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      border-color: var(--rule-medium);
+      color: var(--ink-secondary);
+      height: 32px;
+      padding: 0 var(--space-3);
+      font-size: var(--text-xs);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-field);
+      color: var(--ink-primary);
+    }
+
+    /* Main Container */
+    .app-main {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-6) var(--space-12);
+    }
+
+    /* Toolbar / Search & Filter */
+    .desk-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-bottom: var(--space-5);
+      border-bottom: 1px solid var(--rule-subtle);
+      margin-bottom: var(--space-6);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 320px;
+      max-width: 440px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 var(--space-3) 0 36px;
+      background-color: var(--bg-search);
+      border: 1px solid var(--rule-panel);
+      border-radius: var(--radius-none);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--rule-chip);
+      border-radius: var(--radius-none);
+      color: var(--ink-secondary);
+      font-size: var(--text-xs);
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      background-color: var(--bg-field);
+      color: var(--ink-primary);
+      border-color: var(--rule-panel);
+    }
+
+    .chip.is-active {
+      background-color: var(--ink-primary);
+      color: var(--ink-dark-btn);
+      border-color: var(--ink-primary);
+    }
+
+    /* Ticker Chips */
+    .ticker-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+    }
+
+    .ticker-strip-label {
+      font-size: var(--text-2xs);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-right: var(--space-2);
+    }
+
+    .ticker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 12px;
+      background-color: #0e0e0e;
+      border: 1px solid var(--rule-chip);
+      border-radius: var(--radius-pill);
+      color: var(--ink-primary);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+
+    .ticker-chip:hover {
+      background-color: var(--bg-field);
+      border-color: var(--ink-muted);
+    }
+
+    .ticker-chip .chg-pos { color: var(--gain); font-weight: 500; }
+    .ticker-chip .chg-neg { color: var(--loss); font-weight: 500; }
+
+    /* Page Headings */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    .editorial-h1 {
+      font-family: var(--font-serif);
+      font-size: var(--text-h1);
+      font-weight: 400;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .section-meta {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    /* News Feed Grid */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--rule-medium);
+      border-left: 1px solid var(--rule-medium);
+    }
+
+    .news-card {
+      background-color: var(--bg-page);
+      border-right: 1px solid var(--rule-medium);
+      border-bottom: 1px solid var(--rule-medium);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-4);
+      transition: background-color 150ms ease;
+    }
+
+    .news-card:hover {
+      background-color: var(--bg-panel);
+    }
+
+    .news-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .category-label {
+      font-size: var(--text-2xs);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      border: 1px solid var(--rule-panel);
+      padding: 2px 8px;
+      background-color: var(--bg-panel-alt);
+    }
+
+    .timestamp {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    .news-title {
+      font-size: var(--text-card-title);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .news-summary {
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .news-tickers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .news-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--rule-subtle);
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-xs);
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .source-mark {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .source-mark.coingecko { background: #2f9e63; color: #0d0d0d; }
+    .source-mark.sosovalue { background: #3d8fe0; color: #ffffff; }
+    .source-mark.coindesk { background: #f7f7f7; color: #111111; }
+    .source-mark.theblock { background: #111111; color: #ffffff; border: 1px solid var(--rule-panel); font-family: var(--font-serif); }
+
+    /* Token Analyze View */
+    .analyze-view {
+      display: none;
+    }
+
+    .analyze-view.is-visible {
+      display: block;
+    }
+
+    .news-view.is-hidden {
+      display: none;
+    }
+
+    .analyze-breadcrumb {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+
+    .identity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-6);
+      padding: var(--space-6);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--rule-panel);
+      margin-bottom: var(--space-6);
+    }
+
+    .identity-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .identity-title-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .asset-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      background-color: var(--bg-field);
+      border: 1px solid var(--rule-panel);
+      color: var(--ink-primary);
+    }
+
+    .contract-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    .identity-price-block {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-4);
+    }
+
+    .price-large {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--ink-primary);
+    }
+
+    .analyze-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--space-6);
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--rule-panel);
+      padding: var(--space-5);
+      margin-bottom: var(--space-6);
+    }
+
+    .panel-title {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin: 0 0 var(--space-4) 0;
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--rule-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 220px;
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--rule-subtle);
+      padding: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+    }
+
+    .stat-label {
+      font-size: var(--text-2xs);
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-val {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .signal-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .signal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule-table);
+      font-size: var(--text-sm);
+    }
+
+    .signal-row:last-child {
+      border-bottom: none;
+    }
+
+    .signal-key {
+      color: var(--ink-secondary);
+    }
+
+    .signal-val {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .signal-val.ok { color: var(--gain); }
+    .signal-val.warn { color: var(--spcx); }
+
+    .perps-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--rule-subtle);
+      padding: var(--space-6);
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      font-size: var(--text-xs);
+      color: var(--ink-legal);
+    }
+
+    .footer-note {
+      color: var(--ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .news-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .analyze-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .primary-nav {
+        display: none;
+      }
+      .news-grid {
+        grid-template-columns: 1fr;
+      }
+      .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .editorial-h1 {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#news" class="wordmark" id="logoHome">deskairy</a>
+
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-link is-active" data-nav="news">News</button>
+        <button type="button" class="nav-link" data-nav="smart-money">Smart money</button>
+        <button type="button" class="nav-link" data-nav="watchlist">Watchlist</button>
+        <button type="button" class="nav-link" data-nav="tokenized">Tokenized</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-wallet" id="connectWalletBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="2" />
+            <path d="M16 12h2" />
+          </svg>
+          <span>Connect Solana wallet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- HOMEPAGE / NEWS FEED VIEW -->
+    <section id="newsView" class="news-view" aria-label="Research news feed">
+      <div class="desk-toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="search" id="feedSearch" class="search-input" placeholder="Search tickers, tokenized stocks, or Solana contracts..." aria-label="Search tickers, tokenized stocks, or Solana contracts" />
+        </div>
+
+        <div class="filter-row" role="tablist" aria-label="News categories">
+          <button type="button" class="chip is-active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="Tokenized Equities">Tokenized Equities</button>
+          <button type="button" class="chip" data-filter="RWA">RWA</button>
+          <button type="button" class="chip" data-filter="Solana Perps">Solana Perps</button>
+          <button type="button" class="chip" data-filter="Macro & ETF">Macro &amp; ETF</button>
+        </div>
+      </div>
+
+      <!-- Clickable Ticker Chips -->
+      <div class="ticker-strip" aria-label="Quick asset analysis">
+        <span class="ticker-strip-label">Analyze</span>
+        <button type="button" class="ticker-chip tabular" data-asset="SOL">SOL <span class="chg-pos">+4.8%</span></button>
+        <button type="button" class="ticker-chip tabular" data-asset="BTC">BTC <span class="chg-pos">+1.2%</span></button>
+        <button type="button" class="ticker-chip tabular" data-asset="SPCX">SPCX <span class="chg-pos">+12.5%</span></button>
+        <button type="button" class="ticker-chip tabular" data-asset="NVDA">NVDA <span class="chg-pos">+2.1%</span></button>
+        <button type="button" class="ticker-chip tabular" data-asset="AAPL">AAPL <span class="chg-neg">-0.4%</span></button>
+        <button type="button" class="ticker-chip tabular" data-asset="TSLA">TSLA <span class="chg-pos">+3.4%</span></button>
+      </div>
+
+      <div class="section-head">
+        <h1 class="editorial-h1">On-chain research feed</h1>
+        <span class="section-meta tabular">Verified sources · Live Solana &amp; RWA coverage</span>
+      </div>
+
+      <div class="news-grid" id="newsGrid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TOKEN ANALYZE VIEW -->
+    <section id="analyzeView" class="analyze-view" aria-label="Token analysis">
+      <div class="analyze-breadcrumb">
+        <button type="button" class="btn btn-ghost" id="backToFeedBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span>Back to news feed</span>
+        </button>
+        <span class="section-meta">Evidence-first terminal · No investment advice</span>
+      </div>
+
+      <!-- Identity First -->
+      <div class="identity-bar">
+        <div class="identity-left">
+          <div class="identity-title-row">
+            <span class="asset-badge" id="azBadge">SOL</span>
+            <h1 class="editorial-h1" id="azName">Solana</h1>
+            <span class="category-label" id="azCategory">Layer 1</span>
+          </div>
+          <div class="contract-row">
+            <span>Solana Contract:</span>
+            <code class="mono" id="azContract">So11111111111111111111111111111111111111112</code>
+            <button type="button" class="btn btn-ghost" id="copyContractBtn">Copy</button>
+          </div>
+        </div>
+
+        <div class="identity-price-block tabular">
+          <span class="price-large" id="azPrice">$90.12</span>
+          <span class="stat-val" id="azChange" style="color: var(--gain);">+4.80% (24h)</span>
+        </div>
+      </div>
+
+      <div class="analyze-grid">
+        <!-- Left Column: Market + Chart, Smart Money, Related News -->
+        <div>
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Market structure &amp; price action</span>
+              <span class="tabular" id="azChartRange">7D · Spot + Perps</span>
+            </h2>
+            <div class="chart-box" id="azChartBox" role="img" aria-label="Price and funding chart">
+              <!-- Inline SVG chart rendered by JS -->
+            </div>
+            <div class="stat-grid tabular">
+              <div>
+                <div class="stat-label">24h Volume</div>
+                <div class="stat-val" id="azVol">$9.28M</div>
+              </div>
+              <div>
+                <div class="stat-label">Liquidity</div>
+                <div class="stat-val" id="azLiq">$310.24M</div>
+              </div>
+              <div>
+                <div class="stat-label">Open Interest</div>
+                <div class="stat-val" id="azOi">$142.10M</div>
+              </div>
+              <div>
+                <div class="stat-label">Funding (8h)</div>
+                <div class="stat-val" id="azFunding">+0.0112%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Smart-money context</span>
+              <span>On-chain flow</span>
+            </h2>
+            <ul class="signal-list tabular" id="azSmartMoney">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Related entity-linked news</span>
+              <span>Verified</span>
+            </h2>
+            <ul class="signal-list" id="azRelatedNews">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right Column: Safety/Trust, Funding/Deployer, Perps, Provenance -->
+        <div>
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Safety &amp; trust signals</span>
+              <span>Contract audit</span>
+            </h2>
+            <ul class="signal-list" id="azSafety">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Funding &amp; deployer signal</span>
+              <span>Provenance</span>
+            </h2>
+            <ul class="signal-list" id="azDeployer">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Solana perps venues</span>
+              <span>External</span>
+            </h2>
+            <div class="perps-links">
+              <a href="#drift" class="btn btn-ghost">Drift Protocol</a>
+              <a href="#jupiter" class="btn btn-ghost">Jupiter Perps</a>
+              <a href="#zeta" class="btn btn-ghost">Zeta Markets</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">
+              <span>Verification &amp; provenance</span>
+              <span>CoinGecko Core</span>
+            </h2>
+            <ul class="signal-list">
+              <li class="signal-row">
+                <span class="signal-key">Price Feed</span>
+                <span class="signal-val">CoinGecko Core API</span>
+              </li>
+              <li class="signal-row">
+                <span class="signal-key">On-chain Indexer</span>
+                <span class="signal-val">Solana RPC + Helius</span>
+              </li>
+              <li class="signal-row">
+                <span class="signal-key">Editorial Tone</span>
+                <span class="signal-val">No investment advice</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <span>&copy; 2026 deskairy. Research terminal for Solana &amp; tokenized markets.</span>
+    </div>
+    <div class="footer-note">
+      Powered by Coingecko · Not investment advice.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const ASSETS = {
+        SOL: {
+          ticker: "SOL",
+          name: "Solana",
+          category: "Layer 1",
+          contract: "So11111111111111111111111111111111111111112",
+          price: "$90.12",
+          change: "+4.80% (24h)",
+          isPositive: true,
+          vol: "$9.28M",
+          liq: "$310.24M",
+          oi: "$142.10M",
+          funding: "+0.0112%",
+          safety: [
+            ["Mint Authority", "Disabled", "ok"],
+            ["Freeze Authority", "Disabled", "ok"],
+            ["LP Status", "Deep Spot + Perps", "ok"],
+            ["Copycat Risk", "Verified Native", "ok"]
+          ],
+          deployer: [
+            ["Deployer", "Native SPL", ""],
+            ["Funded By", "Genesis", ""],
+            ["Track Record", "Verified L1", "ok"]
+          ],
+          smartMoney: [
+            ["24h Smart Wallet Net Flow", "+$4.12M", "ok"],
+            ["Active High-Signal Wallets", "38 accumulating", ""],
+            ["Top Holder Concentration", "14.2% (Top 10)", ""]
+          ]
+        },
+        BTC: {
+          ticker: "BTC",
+          name: "Bitcoin (Wrapped)",
+          category: "Macro & ETF",
+          contract: "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          price: "$106,412.50",
+          change: "+1.20% (24h)",
+          isPositive: true,
+          vol: "$48.10M",
+          liq: "$184.50M",
+          oi: "$92.40M",
+          funding: "+0.0085%",
+          safety: [
+            ["Mint Authority", "Wormhole Bridge", "ok"],
+            ["Freeze Authority", "Disabled", "ok"],
+            ["Custody", "Verified Multisig", "ok"]
+          ],
+          deployer: [
+            ["Deployer", "worm2ZoG...2c7L", ""],
+            ["Funded By", "Wormhole Core", ""],
+            ["Track Record", "Institutional Bridge", "ok"]
+          ],
+          smartMoney: [
+            ["24h Smart Wallet Net Flow", "+$1.85M", "ok"],
+            ["Active High-Signal Wallets", "19 accumulating", ""],
+            ["Top Holder Concentration", "22.8% (Top 10)", ""]
+          ]
+        },
+        SPCX: {
+          ticker: "SPCX",
+          name: "SpaceX Tokenized",
+          category: "Tokenized Equities",
+          contract: "SPCX9xK4mQpL2vR8nW3yT7bC6dF1eH5jM9aZ2uV4wX8",
+          price: "$148.20",
+          change: "+12.48% (7d)",
+          isPositive: true,
+          vol: "$3.42M",
+          liq: "$18.90M",
+          oi: "$6.15M",
+          funding: "+0.0240%",
+          safety: [
+            ["Mint Authority", "Issuer Multisig", "warn"],
+            ["Freeze Authority", "Compliance Enabled", "warn"],
+            ["Oracle Feed", "Pyth + CoinGecko", "ok"]
+          ],
+          deployer: [
+            ["Deployer", "spcx88a...9f21", ""],
+            ["Funded By", "Verified RWA Issuer", "ok"],
+            ["Track Record", "3 Audited Launches", "ok"]
+          ],
+          smartMoney: [
+            ["24h Smart Wallet Net Flow", "+$890K", "ok"],
+            ["Active High-Signal Wallets", "14 accumulating", ""],
+            ["Top Holder Concentration", "31.5% (Top 10)", ""]
+          ]
+        },
+        NVDA: {
+          ticker: "NVDA",
+          name: "NVIDIA Tokenized",
+          category: "Tokenized Equities",
+          contract: "NVDA7pL3mQx9vR2nW8yT4bC1dF6eH2jM5aZ8uV1wX3",
+          price: "$1,284.52",
+          change: "+2.14% (24h)",
+          isPositive: true,
+          vol: "$6.18M",
+          liq: "$24.10M",
+          oi: "$11.20M",
+          funding: "+0.0150%",
+          safety: [
+            ["Mint Authority", "Issuer Multisig", "warn"],
+            ["Freeze Authority", "Compliance Enabled", "warn"],
+            ["Oracle Feed", "Pyth Equities", "ok"]
+          ],
+          deployer: [
+            ["Deployer", "rwa44b...1c09", ""],
+            ["Funded By", "Backed Finance", "ok"],
+            ["Track Record", "Verified Issuer", "ok"]
+          ],
+          smartMoney: [
+            ["24h Smart Wallet Net Flow", "+$1.12M", "ok"],
+            ["Active High-Signal Wallets", "22 accumulating", ""],
+            ["Top Holder Concentration", "27.0% (Top 10)", ""]
+          ]
+        },
+        AAPL: {
+          ticker: "AAPL",
+          name: "Apple Tokenized",
+          category: "Tokenized Equities",
+          contract: "AAPL4kM9nQx2vR7nW1yT5bC8dF3eH9jM2aZ6uV4wX1",
+          price: "$224.18",
+          change: "-0.40% (24h)",
+          isPositive: false,
+          vol: "$2.14M",
+          liq: "$14.60M",
+          oi: "$4.80M",
+          funding: "-0.0021%",
+          safety: [
+            ["Mint Authority", "Issuer Multisig", "warn"],
+            ["Freeze Authority", "Compliance Enabled", "warn"],
+            ["Oracle Feed", "Pyth Equities", "ok"]
+          ],
+          deployer: [
+            ["Deployer", "rwa44b...1c09", ""],
+            ["Funded By", "Backed Finance", "ok"],
+            ["Track Record", "Verified Issuer", "ok"]
+          ],
+          smartMoney: [
+            ["24h Smart Wallet Net Flow", "-$210K", "warn"],
+            ["Active High-Signal Wallets", "7 rotating", ""],
+            ["Top Holder Concentration", "29.4% (Top 10)", ""]
+          ]
+        },
+        TSLA: {
+          ticker: "TSLA",
+          name: "Tesla Tokenized",
+          category: "Tokenized Equities",
+          contract: "TSLA6nP2mQx5vR9nW4yT2bC7dF1eH8jM3aZ5uV9wX2",
+          price: "$258.90",
+          change: "+3.40% (24h)",
+          isPositive: true,
+          vol: "$4.95M",
+          liq: "$19.30M",
+          oi: "$9.40M",
+          funding: "+0.0195%",
+          safety: [
+            ["Mint Authority", "Issuer Multisig", "warn"],
+            ["Freeze Authority", "Compliance Enabled", "warn"],
+            ["Oracle Feed", "Pyth Equities", "ok"]
+          ],
+          deployer: [
+            ["Deployer", "rwa44b...1c09", ""],
+            ["Funded By", "Backed Finance", "ok"],
+            ["Track Record", "Verified Issuer", "ok"]
+          ],
+          smartMoney: [
+            ["24h Smart Wallet Net Flow", "+$640K", "ok"],
+            ["Active High-Signal Wallets", "16 accumulating", ""],
+            ["Top Holder Concentration", "25.1% (Top 10)", ""]
+          ]
+        }
+      };
+
+      const NEWS_ITEMS = [
+        {
+          id: 1,
+          category: "Tokenized Equities",
+          time: "14m ago",
+          title: "SPACEX STOCK TO LAUNCH ON SOLANA",
+          summary: "Synthetic equity wrapper enters pre-market liquidity testing with Pyth oracle feeds.",
+          tickers: ["SPCX", "SOL"],
+          source: "CoinDesk",
+          sourceClass: "coindesk",
+          sourceMark: "C"
+        },
+        {
+          id: 2,
+          category: "Tokenized Equities",
+          time: "42m ago",
+          title: "ASAC TO LAUNCH TOKENIZED STOCKS ON SOLANA",
+          summary: "New RWA issuer registers SPL compliance hooks for AAPL, NVDA, and TSLA settlement.",
+          tickers: ["AAPL", "NVDA", "TSLA"],
+          source: "The Block",
+          sourceClass: "theblock",
+          sourceMark: "TB"
+        },
+        {
+          id: 3,
+          category: "RWA",
+          time: "1h ago",
+          title: "TOKENIZED TREASURIES CROSS $1.2B ON SOLANA",
+          summary: "Institutional desks rotate idle USDC into on-chain T-bill wrappers as yields hold.",
+          tickers: ["SOL", "BTC"],
+          source: "SoSoValue",
+          sourceClass: "sosovalue",
+          sourceMark: "SS"
+        },
+        {
+          id: 4,
+          category: "Solana Perps",
+          time: "2h ago",
+          title: "SOLANA PERPS OPEN INTEREST HITS 30-DAY HIGH",
+          summary: "Funding rates remain disciplined across Drift and Jupiter Perps despite spot breakout.",
+          tickers: ["SOL"],
+          source: "CoinGecko",
+          sourceClass: "coingecko",
+          sourceMark: "CG"
+        },
+        {
+          id: 5,
+          category: "Macro & ETF",
+          time: "3h ago",
+          title: "BITCOIN SPOT ETF INFLOWS STEADY AHEAD OF FOMC",
+          summary: "Net inflows of $240M recorded across major US issuers; wrapped BTC liquidity deepens.",
+          tickers: ["BTC"],
+          source: "SoSoValue",
+          sourceClass: "sosovalue",
+          sourceMark: "SS"
+        },
+        {
+          id: 6,
+          category: "Tokenized Equities",
+          time: "5h ago",
+          title: "NVDA & TSLA ON-CHAIN VOLUME DOUBLES POST-CLOSE",
+          summary: "24/7 Solana liquidity pools capture after-hours equity volatility.",
+          tickers: ["NVDA", "TSLA"],
+          source: "CoinGecko",
+          sourceClass: "coingecko",
+          sourceMark: "CG"
+        }
+      ];
+
+      const newsGrid = document.getElementById("newsGrid");
+      const newsView = document.getElementById("newsView");
+      const analyzeView = document.getElementById("analyzeView");
+      const feedSearch = document.getElementById("feedSearch");
+      const filterChips = document.querySelectorAll("[data-filter]");
+      const navLinks = document.querySelectorAll("[data-nav]");
+      const connectWalletBtn = document.getElementById("connectWalletBtn");
+
+      let activeFilter = "all";
+      let searchQuery = "";
+
+      function renderNews() {
+        const filtered = NEWS_ITEMS.filter((item) => {
+          const matchesFilter = activeFilter === "all" || item.category === activeFilter;
+          const q = searchQuery.trim().toLowerCase();
+          const matchesSearch =
+            !q ||
+            item.title.toLowerCase().includes(q) ||
+            item.summary.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            item.tickers.some((t) => t.toLowerCase().includes(q));
+          return matchesFilter && matchesSearch;
+        });
+
+        newsGrid.innerHTML = filtered
+          .map(
+            (item) => `
+          <article class="news-card">
+            <div>
+              <div class="news-meta-top">
+                <span class="category-label">${item.category}</span>
+                <span class="timestamp tabular">${item.time}</span>
+              </div>
+              <h2 class="news-title" style="margin-top: 14px;">${item.title}</h2>
+              <p class="news-summary" style="margin-top: 10px;">${item.summary}</p>
+            </div>
+            <div>
+              <div class="news-tickers" style="margin-bottom: 14px;">
+                ${item.tickers
+                  .map(
+                    (t) =>
+                      `<button type="button" class="ticker-chip tabular" data-asset="${t}">${t}</button>`
+                  )
+                  .join("")}
+              </div>
+              <div class="news-footer">
+                <span class="source-badge">
+                  <span class="source-mark ${item.sourceClass}">${item.sourceMark}</span>
+                  <span>${item.source}</span>
+                </span>
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join("");
+      }
+
+      function openAnalyze(ticker) {
+        const asset = ASSETS[ticker] || ASSETS.SOL;
+        document.getElementById("azBadge").textContent = asset.ticker;
+        document.getElementById("azName").textContent = asset.name;
+        document.getElementById("azCategory").textContent = asset.category;
+        document.getElementById("azContract").textContent = asset.contract;
+        document.getElementById("azPrice").textContent = asset.price;
+        const chgEl = document.getElementById("azChange");
+        chgEl.textContent = asset.change;
+        chgEl.style.color = asset.isPositive ? "var(--gain)" : "var(--loss)";
+
+        document.getElementById("azVol").textContent = asset.vol;
+        document.getElementById("azLiq").textContent = asset.liq;
+        document.getElementById("azOi").textContent = asset.oi;
+        document.getElementById("azFunding").textContent = asset.funding;
+
+        document.getElementById("azSafety").innerHTML = asset.safety
+          .map(
+            ([k, v, cls]) =>
+              `<li class="signal-row"><span class="signal-key">${k}</span><span class="signal-val ${cls}">${v}</span></li>`
+          )
+          .join("");
+
+        document.getElementById("azDeployer").innerHTML = asset.deployer
+          .map(
+            ([k, v, cls]) =>
+              `<li class="signal-row"><span class="signal-key">${k}</span><span class="signal-val ${cls} mono">${v}</span></li>`
+          )
+          .join("");
+
+        document.getElementById("azSmartMoney").innerHTML = asset.smartMoney
+          .map(
+            ([k, v, cls]) =>
+              `<li class="signal-row"><span class="signal-key">${k}</span><span class="signal-val ${cls}">${v}</span></li>`
+          )
+          .join("");
+
+        const related = NEWS_ITEMS.filter((n) => n.tickers.includes(asset.ticker));
+        document.getElementById("azRelatedNews").innerHTML = (related.length ? related : NEWS_ITEMS.slice(0, 2))
+          .map(
+            (n) =>
+              `<li class="signal-row"><span class="signal-key">${n.title}</span><span class="signal-val tabular">${n.time}</span></li>`
+          )
+          .join("");
+
+        // Render clean inline SVG chart
+        const lineColor = asset.isPositive ? "#2f9e63" : "#d25555";
+        document.getElementById("azChartBox").innerHTML = `
+          <svg viewBox="0 0 600 180" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="45" x2="600" y2="45" stroke="#202020" stroke-width="1" />
+            <line x1="0" y1="90" x2="600" y2="90" stroke="#202020" stroke-width="1" />
+            <line x1="0" y1="135" x2="600" y2="135" stroke="#202020" stroke-width="1" />
+            <polyline fill="none" stroke="${lineColor}" stroke-width="2" points="0,140 80,132 140,60 200,115 280,108 360,88 440,94 520,52 600,38" />
+            <polyline fill="none" stroke="#3d8fe0" stroke-width="1.5" stroke-dasharray="4 3" points="0,155 120,148 240,142 360,128 480,122 600,110" />
+          </svg>
+        `;
+
+        newsView.classList.add("is-hidden");
+        analyzeView.classList.add("is-visible");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function showFeed() {
+        analyzeView.classList.remove("is-visible");
+        newsView.classList.remove("is-hidden");
+      }
+
+      // Event Delegation for Ticker Chips
+      document.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-asset]");
+        if (chip) {
+          openAnalyze(chip.getAttribute("data-asset"));
+        }
+      });
+
+      document.getElementById("backToFeedBtn").addEventListener("click", showFeed);
+      document.getElementById("logoHome").addEventListener("click", (e) => {
+        e.preventDefault();
+        showFeed();
+      });
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          filterChips.forEach((c) => c.classList.remove("is-active"));
+          chip.classList.add("is-active");
+          activeFilter = chip.getAttribute("data-filter");
+          renderNews();
+        });
+      });
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          navLinks.forEach((l) => l.classList.remove("is-active"));
+          link.classList.add("is-active");
+          showFeed();
+          const target = link.getAttribute("data-nav");
+          if (target === "tokenized") {
+            activeFilter = "Tokenized Equities";
+            filterChips.forEach((c) => {
+              c.classList.toggle("is-active", c.getAttribute("data-filter") === "Tokenized Equities");
+            });
+          } else {
+            activeFilter = "all";
+            filterChips.forEach((c) => {
+              c.classList.toggle("is-active", c.getAttribute("data-filter") === "all");
+            });
+          }
+          renderNews();
+        });
+      });
+
+      feedSearch.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderNews();
+      });
+
+      connectWalletBtn.addEventListener("click", () => {
+        const connected = connectWalletBtn.classList.toggle("is-connected");
+        connectWalletBtn.querySelector("span").textContent = connected
+          ? "7xKp...94mQ"
+          : "Connect Solana wallet";
+      });
+
+      document.getElementById("copyContractBtn").addEventListener("click", function () {
+        const addr = document.getElementById("azContract").textContent;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(addr).catch(() => {});
+        }
+        this.textContent = "Copied";
+        setTimeout(() => {
+          this.textContent = "Copy";
+        }, 1200);
+      });
+
+      renderNews();
+    })();
+  </script>
+</body>
+</html>

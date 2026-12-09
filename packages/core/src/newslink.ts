@@ -42,3 +42,58 @@ export function annotateNews(item: any, q: NewsEntityQuery) {
   const solanaLinked = matched.some((c: any) => isSolanaCurrencySymbol(c?.symbol));
   return { ...item, deskairyLink: { ...m, solanaLinked, matchedSymbols: matched.map((c: any) => c?.symbol).filter(Boolean) } };
 }
+
+// ---- Human category labels (never raw numbers in UI) ----
+export const SOSO_CATEGORY_LABELS: Record<string, string> = {
+  "1": "News", "2": "Research", "3": "Institutions", "4": "Insights / KOL",
+  "5": "Update", "7": "Announcement", "13": "Crypto stocks",
+};
+export function categoryLabel(category: unknown, feedSource?: string): string {
+  if (feedSource === "coingecko") return "CoinGecko News";
+  const k = String(category ?? "").trim();
+  return SOSO_CATEGORY_LABELS[k] || "News";
+}
+
+// ---- RWA (tokenized on Solana) symbol -> CoinGecko rwaId (verified against live /rwas/list) ----
+export const RWA_SYMBOL_TO_ID: Record<string, string> = {
+  SPCX: "spacex", AAPL: "apple", NVDA: "nvidia", TSLA: "tesla", MSFT: "microsoft",
+  AMZN: "amazon", GOOGL: "alphabet-class-a", META: "meta-platforms", COIN: "coinbase",
+  MSTR: "microstrategy", QQQ: "invesco-qqq-etf", SPY: "spdr-s-p-500-etf-trust",
+  GLD: "spdr-gold-shares", XAU: "gold",
+};
+export const CRYPTO_SYMBOL_TO_COINID: Record<string, string> = {
+  SOL: "solana", BTC: "bitcoin", ETH: "ethereum", USDC: "usd-coin", USDT: "tether",
+  BONK: "bonk", WIF: "dogwifcoin", JUP: "jupiter-exchange-solana", PUMP: "pump-fun",
+  PYTH: "pyth-network", JTO: "jito-governance-token", ORCA: "orca", RAY: "raydium", MSOL: "msol",
+};
+export function tickerAnalyzeHref(symbol: string): string {
+  const s = norm(symbol);
+  if (RWA_SYMBOL_TO_ID[s]) return `/tokenized/${RWA_SYMBOL_TO_ID[s]}`;
+  if (CRYPTO_SYMBOL_TO_COINID[s]) return `/token/${CRYPTO_SYMBOL_TO_COINID[s]}`;
+  return `/token/${s.toLowerCase()}`;
+}
+export function isRwaTicker(symbol: string): boolean { return !!RWA_SYMBOL_TO_ID[norm(symbol)]; }
+
+/** Extract clickable tickers from a news item: matched_currencies + cashtags + ticker-like tags + known RWA/crypto symbols in title. */
+export function extractTickers(item: any): string[] {
+  const out: string[] = []; const seen = new Set<string>();
+  const add = (raw: unknown) => {
+    const s = norm(raw);
+    if (!/^[A-Z0-9]{2,10}$/.test(s)) return;
+    if (!seen.has(s)) { seen.add(s); out.push(s); }
+  };
+  for (const m of (Array.isArray(item?.matched_currencies) ? item.matched_currencies : [])) add(m?.symbol);
+  for (const m of (Array.isArray(item?.matchedSymbols) ? item.matchedSymbols : [])) add(m);
+  const knownTags = new Set([...Object.keys(RWA_SYMBOL_TO_ID), ...Object.keys(CRYPTO_SYMBOL_TO_COINID)]);
+  const tags: string[] = Array.isArray(item?.tags) ? item.tags.map((t: unknown) => String(t)) : [];
+  for (const t of tags) { const u = norm(t); if (knownTags.has(u)) add(u); }
+  const title = `${item?.title || ""} ${item?.content || ""}`;
+  for (const m of title.matchAll(/\$([A-Za-z]{2,10})\b/g)) add(m[1]);
+  const known = new Set([...Object.keys(RWA_SYMBOL_TO_ID), ...Object.keys(CRYPTO_SYMBOL_TO_COINID)]);
+  for (const k of known) { if (new RegExp(`\\b${k}\\b`).test(title)) add(k); }
+  // related_coin_ids (CoinGecko news): reverse-map known coin ids
+  const rev: Record<string, string> = {};
+  for (const [sym, id] of Object.entries(CRYPTO_SYMBOL_TO_COINID)) rev[id] = sym;
+  for (const cid of (Array.isArray(item?.related_coin_ids) ? item.related_coin_ids : [])) { if (rev[String(cid)]) add(rev[String(cid)]); }
+  return out.slice(0, 8);
+}

@@ -12,8 +12,8 @@ function Sparkline({ points, label }: { points?: { t: number; p: number }[]; lab
   const coords = points.map((p, i) => `${(pad + i * step).toFixed(1)},${(H - pad - ((p.p - min) / range) * (H - pad * 2)).toFixed(1)}`).join(" ");
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="120" role="img" aria-label={label} style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 8 }}>
-        <polyline points={coords} fill="none" stroke="#1f4fd8" strokeWidth="2" />
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="120" role="img" aria-label={label} style={{ background: "#161616", border: "1px solid var(--line)", borderRadius: 8 }}>
+        <polyline points={coords} fill="none" stroke="#3d8fe0" strokeWidth="2" />
       </svg>
       <div className="src">{label} · min {fmt(min)} · max {fmt(max)} · {points.length} pts · CoinGecko · gaps honest</div>
     </div>
