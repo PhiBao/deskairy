@@ -9,7 +9,7 @@ export default function PortfolioPage() {
   const [checked, setChecked] = useState(false);
   useEffect(() => { try { setAddr(localStorage.getItem(KEY) || null); } catch { setAddr(null); } setChecked(true); }, []);
 
-  if (!checked) return <div className="card">Checking connected wallet…</div>;
+  if (!checked) return <div className="card loading">Checking connected wallet…</div>;
   if (!addr) return (
     <section>
       <h1 className="h1">Portfolio</h1>

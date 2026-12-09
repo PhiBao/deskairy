@@ -115,3 +115,8 @@ th{background:#1c1c1c;color:#cccccc}
 .footer-links{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .footer-links a{color:var(--accent-ink);width:fit-content}
 @media(max-width:720px){.footer-grid{grid-template-columns:1fr}}
+
+button[aria-pressed="true"]{background:#eeeeee;color:#111111;border-color:#eeeeee;font-weight:700}
+.loading{animation:deskairy-pulse 1.4s ease-in-out infinite}
+@keyframes deskairy-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.loading{animation:none}}

@@ -42,12 +42,16 @@ export interface CanonicalAsset {
 }
 
 /** Own scoring. NEVER a CoinGecko field. Labelled. Not investment advice. */
+export interface OwnScoreFactor { status: "good" | "bad" | "unknown"; text: string }
 export interface OwnScore {
   label: string; // e.g. "Own score (not a CoinGecko field; not financial advice)"
   methodology: string;
   value?: number; // 0-100 if computable; omit if unknown
   confidence?: "unknown" | "low" | "medium" | "high";
   factors: string[];
+  factorsPlain?: OwnScoreFactor[];
+  verdictLabel?: string;
+  plainSummary?: string;
   notAdvice: true;
 }
 

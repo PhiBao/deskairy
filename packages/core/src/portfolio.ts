@@ -112,30 +112,30 @@ export function analyzePortfolio(input: {
   // --- health (OUR calc; insufficient data => no numeric score, never fake 0) ---
   const factors: string[] = []; let score = 100;
   if (valued.length < 2) {
-    factors.push("Insufficient valued holdings (<2) — no numeric health score (honest unknown, not 0).");
+    factors.push("Not enough priced holdings yet (fewer than 2) — so there is no numeric score. That's honest unknown, not a 0.");
   } else {
-    if (top1 !== undefined && top1 >= 70) { score -= 35; factors.push("-35 top holding ≥70% (concentration)"); }
-    else if (top1 !== undefined && top1 >= 50) { score -= 25; factors.push("-25 top holding ≥50%"); }
-    else if (top1 !== undefined && top1 >= 35) { score -= 15; factors.push("-15 top holding ≥35%"); }
-    else if (top1 !== undefined && top1 >= 25) { score -= 8; factors.push("-8 top holding ≥25%"); }
-    else factors.push("+ concentration within 25% top-1");
-    if (illiquidUsd > 0 && illiqPct !== undefined && illiqPct >= 50) { score -= 20; factors.push("-20 ≥50% of value in thin-liquidity (<$10k reserve) holdings"); }
-    else if (illiquidUsd > 0 && illiqPct !== undefined && illiqPct >= 25) { score -= 12; factors.push("-12 ≥25% thin-liquidity value"); }
-    else if (illiquidUsd > 0 && illiqPct !== undefined && illiqPct >= 10) { score -= 6; factors.push("-6 ≥10% thin-liquidity value"); }
-    else factors.push("+ thin-liquidity share <10% of value");
-    if (valued.length >= 20) { score += 5; factors.push("+5 20+ valued holdings"); }
-    else if (valued.length >= 10) { score += 3; factors.push("+3 10+ valued holdings"); }
-    if (stablePct !== undefined && stablePct >= 20) { score += 5; factors.push("+5 stablecoin buffer ≥20%"); }
-    else if (stablePct === 0) { score -= 5; factors.push("-5 no stablecoin buffer"); }
+    if (top1 !== undefined && top1 >= 70) { score -= 35; factors.push(`Top holding is ${top1?.toFixed(1)}% — very concentrated, a lot rides on one token (-35)`); }
+    else if (top1 !== undefined && top1 >= 50) { score -= 25; factors.push(`Top holding is ${top1?.toFixed(1)}% — concentrated (-25)`); }
+    else if (top1 !== undefined && top1 >= 35) { score -= 15; factors.push(`Top holding is ${top1?.toFixed(1)}% — top-heavy (-15)`); }
+    else if (top1 !== undefined && top1 >= 25) { score -= 8; factors.push(`Top holding is ${top1?.toFixed(1)}% — somewhat concentrated (-8)`); }
+    else factors.push(`Biggest holding is only ${top1?.toFixed(1)}% — nicely spread out`);
+    if (illiquidUsd > 0 && illiqPct !== undefined && illiqPct >= 50) { score -= 20; factors.push(`Half or more of your value sits in thinly-traded tokens (under $10k pool liquidity) (-20)`); }
+    else if (illiquidUsd > 0 && illiqPct !== undefined && illiqPct >= 25) { score -= 12; factors.push(`A quarter or more of your value is in thinly-traded tokens (-12)`); }
+    else if (illiquidUsd > 0 && illiqPct !== undefined && illiqPct >= 10) { score -= 6; factors.push(`Some value (10%+) is in thinly-traded tokens (-6)`); }
+    else factors.push("Thinly-traded tokens are under 10% of your value");
+    if (valued.length >= 20) { score += 5; factors.push("20+ holdings — well diversified (+5)"); }
+    else if (valued.length >= 10) { score += 3; factors.push("10+ holdings — diversified (+3)"); }
+    if (stablePct !== undefined && stablePct >= 20) { score += 5; factors.push(`Stablecoins are ${stablePct?.toFixed(1)}% — you have a cash-like buffer (+5)`); }
+    else if (stablePct === 0) { score -= 5; factors.push("No stablecoins — no cash-like buffer (-5)"); }
     const unvalued = (input.holdings || []).length - valued.length;
-    if (unvalued >= 3) { score -= 5; factors.push(`-5 ${unvalued} unvalued holdings excluded (null value_usd)`); }
+    if (unvalued >= 3) { score -= 5; factors.push(`${unvalued} holdings couldn't be valued, so they were left out of the shares above (-5)`); }
     score = Math.max(0, Math.min(100, score));
   }
   const health = {
     value: valued.length >= 2 ? score : undefined,
     confidence: valued.length >= 10 ? "medium" as const : valued.length >= 2 ? "low" as const : "unknown" as const,
     label: "Portfolio health — OUR calc, NOT a CoinGecko/Nansen field; NOT financial advice.",
-    methodology: "Start 100; penalise top-1 concentration and thin-liquidity (<$10k reserve) share; small credit for breadth (10+/20+ holdings) and stablecoin buffer ≥20%; unvalued (null value_usd) holdings excluded from shares. Descriptive only — not a safety guarantee, not advice.",
+    methodology: "In plain English: we start at 100, take points off when one holding dominates or too much value is in thinly-traded tokens, and add a little back for owning 10+ tokens or keeping 20%+ in stablecoins. Holdings that can't be valued are left out. Descriptive only — not a safety guarantee, not financial advice.",
     factors, notAdvice: true as const,
   };
 

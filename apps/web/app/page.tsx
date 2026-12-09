@@ -51,7 +51,7 @@ export default function NewsHome() {
       <div className="section-title">News homepage</div>
       {note && <div className="badge unknown">{note}</div>}
       <div className="news" style={{ marginTop: 10 }}>
-        {loading && <div className="card">Loading live merged news…</div>}
+        {loading && <div className="card loading">Loading live merged news…</div>}
         {!loading && list.length === 0 && <div className="card">No news in this view (not fabricated). Try Feed / Hot / Editorial, or a keyword.</div>}
         {!loading && list.map((n, i) => (
           <article className="news-item" key={`${n.feedSource || "x"}-${n.id || i}`}>

@@ -10,7 +10,7 @@ export default function SmartMoneyPage() {
     <section>
       <h1 className="h1">Smart money (Solana)</h1>
       <p className="sub">Nansen curated Smart Money holdings. NOT advice; NOT copy-trade guarantee; NOT profit; NOT CoinGecko endorsement; honest label coverage. Smart money ≠ safe; their PnL isn’t your PnL.</p>
-      {loading ? <div className="card">Loading…</div> : null}
+      {loading ? <div className="card loading">Loading…</div> : null}
       {!loading && list.length === 0 ? <div className="card">No data; not fabricated. {d?.error || ""}</div> : null}
       <div className="news">
         {list.map((x: any, i: number) => (

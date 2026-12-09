@@ -116,27 +116,28 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   let nansenFirstFunder: any; let nansenRelatedWallets: any; let nansenCounterparties: any; let nansenWhoBoughtSold: any; let nansenFlows: any; let nansenHolders: any; let nansenTokenInfo: any;
   let nansenVerdict: ReturnType<typeof buildNansenVerdict> | undefined;
   if (mint) {
-    const [lab, sm] = await Promise.all([
+    const [lab, sm, wbs, fl] = await Promise.all([
       nansen.profilerLabels({ address: mint, chain: SOLANA }),
       nansen.tgmTokenInformation({ chain: SOLANA, token_address: mint, timeframe: "1d" }),
+      nansen.tgmWhoBoughtSold({ chain: SOLANA, token_address: mint, pagination: { page: 1, per_page: 3 } }),
+      nansen.tgmFlowIntelligence({ chain: SOLANA, token_address: mint, timeframe: "1d" }),
     ]);
     nansenLabels = lab.data; nansenProv = lab.provenance;
     nansenTokenInfo = sm.data ?? null;
     smartMoneyCount = Array.isArray((sm.data as any)?.smart_money) ? (sm.data as any).smart_money.length : 0;
-    nansenProv = nansenProv.concat(sm.provenance);
+    nansenProv = nansenProv.concat(sm.provenance, wbs.provenance, fl.provenance);
+    nansenWhoBoughtSold = wbs.data ?? null; nansenFlows = fl.data ?? null;
     const to = new Date(); const from = new Date(Date.now() - 7 * 24 * 3600 * 1000);
     const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
-    const [ff, rw, cp, wbs, fl, hd] = await Promise.all([
+    const [ff, rw, cp, hd] = await Promise.all([
       nansen.profilerFirstFunder({ address: mint, chain: SOLANA }),
       nansen.profilerRelatedWallets({ address: mint, chain: SOLANA, pagination: { page: 1, per_page: 10 } }),
       nansen.profilerCounterparties({ address: mint, chain: SOLANA, date: { from: iso(from), to: iso(to) }, pagination: { page: 1, per_page: 10 } }),
-      nansen.tgmWhoBoughtSold({ chain: SOLANA, token_address: mint, pagination: { page: 1, per_page: 3 } }),
-      nansen.tgmFlowIntelligence({ chain: SOLANA, token_address: mint, timeframe: "1d" }),
       nansen.tgmHolders({ chain: SOLANA, token_address: mint, pagination: { page: 1, per_page: 3 } }),
     ]);
     nansenFirstFunder = ff.data ?? null; nansenRelatedWallets = rw.data ?? null; nansenCounterparties = cp.data ?? null;
-    nansenWhoBoughtSold = wbs.data ?? null; nansenFlows = fl.data ?? null; nansenHolders = hd.data ?? null;
-    nansenProv = nansenProv.concat(ff.provenance, rw.provenance, cp.provenance, wbs.provenance, fl.provenance, hd.provenance);
+    nansenHolders = hd.data ?? null;
+    nansenProv = nansenProv.concat(ff.provenance, rw.provenance, cp.provenance, hd.provenance);
     nansenVerdict = buildNansenVerdict({
       tokenInfo: nansenTokenInfo, whoBoughtSold: nansenWhoBoughtSold, flows: nansenFlows, holders: nansenHolders,
       firstFunder: nansenFirstFunder, relatedWallets: nansenRelatedWallets, counterparties: nansenCounterparties, labels: nansenLabels,

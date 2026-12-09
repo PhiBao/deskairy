@@ -43,7 +43,7 @@ export default function TokenizedPage() {
     })();
   }, [id]);
 
-  if (loading) return <div className="card">Loading tokenized asset…</div>;
+  if (loading) return <div className="card loading">Loading tokenized asset…</div>;
   if (!d) return <div className="card">Could not load; not fabricated.</div>;
   const rows: any[] = Array.isArray(d.rows) ? d.rows : [];
   const sum = d.summary || {};

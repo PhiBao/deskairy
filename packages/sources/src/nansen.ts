@@ -11,7 +11,7 @@ async function nansenRequest<T = unknown>(path: string, body: unknown): Promise<
   let lastStatus = 0; let lastData: any = null; let lastMeta: any = undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "apikey": KEY() }, body: JSON.stringify(body ?? {}), signal: process.env.VITEST ? undefined : AbortSignal.timeout(12000) });
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "apikey": KEY() }, body: JSON.stringify(body ?? {}), signal: process.env.VITEST ? undefined : AbortSignal.timeout(20000) });
       const text = await r.text(); let data: any; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
       const provenance = [prov("nansen", url)];
       const num = (v: string | null) => { const n = Number(v); return Number.isFinite(n) ? n : undefined; };

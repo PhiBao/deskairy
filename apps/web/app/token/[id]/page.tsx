@@ -50,7 +50,7 @@ export default function TokenPage() {
     return () => { cancelled = true; };
   }, [id, lang]);
 
-  if (loading) return <div className="card">Resolving canonical identity + CoinGecko + Nansen…</div>;
+  if (loading) return <div className="card loading">Resolving canonical identity + CoinGecko + Nansen…</div>;
   if (err || !d) return <div className="card">Could not load; not fabricated. {err}</div>;
 
   const md = d.market || {}; const price = md.current_price?.usd ?? (d.onchainPrice?.token_prices ? Object.values(d.onchainPrice.token_prices)[0] : undefined);
@@ -62,8 +62,8 @@ export default function TokenPage() {
         <a href="/">← News</a><a href={`/memo/${id}`}>Verified memo</a>{d.solanaMint ? <a href={`/wallet/${d.solanaMint}`}>Wallet</a> : null}
         <button onClick={() => { try { void navigator.clipboard?.writeText(window.location.href); } catch {} }}>Copy share link</button>
         <span>
-          <button onClick={() => setLang("en")} style={{ fontWeight: lang === "en" ? 700 : 400 }}>EN</button>{" "}
-          <button onClick={() => setLang("zh")} style={{ fontWeight: lang === "zh" ? 700 : 400 }}>中文</button>
+          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>{" "}
+          <button type="button" aria-pressed={lang === "zh"} onClick={() => setLang("zh")}>中文</button>
           <span className="src"> (CoinGecko localization where provided; honest unknown)</span>
         </span>
       </div>
@@ -103,11 +103,29 @@ export default function TokenPage() {
       <div className="notadvice">{dr.note}</div>
 
       <div className="card">
-        <div className="section-title" style={{ marginTop: 0 }}>Nansen verdict (human lines; NOT endorsed; NOT advice; honest; no copy guarantee)</div>
-        {v.tokenInfo ? <div className="src">Token: {v.tokenInfo.name || "unknown"} ({v.tokenInfo.symbol || "unknown"}) · deployed {v.tokenInfo.deploymentDate || "unknown"} · mcap ${fmt(v.tokenInfo.marketCapUsd ?? NaN)} · spot buy ${fmt(v.tokenInfo.spot?.buyVolumeUsd ?? NaN)} / sell ${fmt(v.tokenInfo.spot?.sellVolumeUsd ?? NaN)} · buyers {v.tokenInfo.spot?.uniqueBuyers ?? "unknown"} / sellers {v.tokenInfo.spot?.uniqueSellers ?? "unknown"} · holders {v.tokenInfo.spot?.totalHolders ?? v.holdersCount ?? "unknown"}</div> : <div className="src">TokenGod info: unavailable/unknown (honest; not fabricated).</div>}
-        {Array.isArray(v.topTraders) && v.topTraders.length ? v.topTraders.map((x: any, i: number) => <div className="kv" key={i}><b>top trader {i + 1}</b><span className="num">{x.address || "unknown"}{x.label ? ` (${String(x.label).slice(0, 60)})` : ""} · bought ${fmt(x.boughtUsd ?? NaN)} · sold ${fmt(x.soldUsd ?? NaN)} · net ${fmt(x.netUsd ?? NaN)}</span></div>) : <div className="src">Who bought/sold: unknown on this page (honest).</div>}
-        {v.flows ? <div className="src">Flows 1d (USD net): smart traders {fmt(v.flows.smartTraderNetUsd ?? NaN)} ({v.flows.smartTraderWalletCount ?? "unknown"} wallets) · whales {fmt(v.flows.whaleNetUsd ?? NaN)} · top-PnL {fmt(v.flows.topPnlNetUsd ?? NaN)} · public figures {fmt(v.flows.publicFigureNetUsd ?? NaN)} · exchange {fmt(v.flows.exchangeNetUsd ?? NaN)}{v.flows.warnings?.length ? ` · warning: ${v.flows.warnings.join("; ")}` : ""}</div> : <div className="src">Flows: unknown (honest).</div>}
-        <div className="src">Labels: {v.labelsCount ?? 0} · related wallets: {v.funding?.relatedCount ?? "unknown"} · counterparties: {v.funding?.counterpartiesCount ?? "unknown"} · first funder: {v.funding?.firstFunder || "unknown"}</div>
+        <div className="section-title" style={{ marginTop: 0 }}>What smart money is doing (Nansen, last 24h)</div>
+        {v.flows ? (() => {
+          const netWord = (n: any) => { const x = Number(n); if (!Number.isFinite(x)) return "unknown"; return x >= 0 ? `net-bought ${fmtMoney(x)}` : `net-sold ${fmtMoney(-x)}`; };
+          const parts: string[] = [];
+          if (v.flows.smartTraderNetUsd !== undefined) parts.push(`Smart traders ${netWord(v.flows.smartTraderNetUsd)} across ${v.flows.smartTraderWalletCount ?? "unknown"} wallets`);
+          if (v.flows.whaleNetUsd !== undefined) parts.push(`whales ${netWord(v.flows.whaleNetUsd)}`);
+          if (v.flows.topPnlNetUsd !== undefined) parts.push(`top past performers ${netWord(v.flows.topPnlNetUsd)}`);
+          if (v.flows.publicFigureNetUsd !== undefined) parts.push(`public figures ${netWord(v.flows.publicFigureNetUsd)}`);
+          return <div style={{ fontSize: 14, marginBottom: 8 }}>In the last 24 hours: {parts.join(" · ")}.</div>;
+        })() : <div className="src" style={{ marginBottom: 8 }}>Smart-money flows unavailable in this window (honest unknown).</div>}
+        {v.tokenInfo ? <div className="src" style={{ marginBottom: 8 }}>
+          {v.tokenInfo.name || "unknown"} ({v.tokenInfo.symbol || "unknown"}) · live since {v.tokenInfo.deploymentDate ? String(v.tokenInfo.deploymentDate).slice(0, 10) : "unknown"} · market cap {fmtMoney(v.tokenInfo.marketCapUsd)} · last-24h spot buying {fmtMoney(v.tokenInfo.spot?.buyVolumeUsd)} vs selling {fmtMoney(v.tokenInfo.spot?.sellVolumeUsd)} · {v.tokenInfo.spot?.uniqueBuyers !== undefined ? Number(v.tokenInfo.spot.uniqueBuyers).toLocaleString() : "unknown"} buyers / {v.tokenInfo.spot?.uniqueSellers !== undefined ? Number(v.tokenInfo.spot.uniqueSellers).toLocaleString() : "unknown"} sellers · holders {(t.holdersCount ?? (v.tokenInfo.spot?.totalHolders && v.tokenInfo.spot.totalHolders > 0 ? v.tokenInfo.spot.totalHolders : undefined))?.toLocaleString?.() ?? "unknown (CoinGecko/Nansen didn't report a count here)"}
+        </div> : <div className="src" style={{ marginBottom: 8 }}>Token basics unavailable (honest unknown).</div>}
+        {Array.isArray(v.topTraders) && v.topTraders.length ? (
+          <div>
+            <div className="src" style={{ marginBottom: 4 }}>Biggest individual traders in this window:</div>
+            {v.topTraders.map((x: any, i: number) => (
+              <div className="kv" key={i}><b>#{i + 1} {x.label ? String(x.label).slice(0, 40) : "Trader"}</b><span className="num">{x.address || "unknown"} · bought {fmtMoney(x.boughtUsd)} · sold {fmtMoney(x.soldUsd)} · net {Number(x.netUsd) >= 0 ? "+" : "−"}{fmtMoney(Math.abs(Number(x.netUsd) || 0))}</span></div>
+            ))}
+          </div>
+        ) : <div className="src">No individual buyer/seller breakdown returned for this token in this window (honest unknown). The group flows above still apply.</div>}
+        {v.flows?.exchangeNetUsd !== undefined ? <div className="src" style={{ marginTop: 8 }}>Exchange net flow: {Number(v.flows.exchangeNetUsd) >= 0 ? "+" : "−"}{fmtMoney(Math.abs(v.flows.exchangeNetUsd))} in 24h (more value moved toward exchanges than away). Nansen notes its exchange wallet count is always 0 upstream — ignore that field.{v.flows.warnings?.length ? ` ${v.flows.warnings.join(" ")}` : ""}</div> : null}
+        <div className="src" style={{ marginTop: 8 }}>Wallet-link fields (related wallets, counterparties, first funder) describe wallets, not token contracts — for a token they often don't apply, so they live in Details below instead of cluttering this summary.</div>
         <div className="notadvice">Smart money ≠ safe; their PnL isn’t your PnL; NOT a copy-trade guarantee; NOT profit; NOT advice; NOT CoinGecko endorsement.</div>
         <details><summary className="src">Raw Nansen (details)</summary><pre className="src">{JSON.stringify({ labels: d.nansenLabels ?? null, tokenInfo: d.nansenTokenInfo ?? null, firstFunder: d.nansenFirstFunder ?? null, related: d.nansenRelatedWallets ?? null, counterparties: d.nansenCounterparties ?? null, flows: d.nansenFlows ?? null, holders: d.nansenHolders ?? null }, null, 1)?.slice(0, 2500)}</pre></details>
       </div>
@@ -120,11 +138,43 @@ export default function TokenPage() {
         <div className="notadvice">Liquidity + CEX-vs-DEX + premium + fake-volume (trust) + pool depth; NOT advice.</div>
       </div>
 
-      <div className="section-title">Own score — NOT a CoinGecko field; NOT advice</div>
-      {d.solanaMintResolved === false ? <div className="src" style={{ marginBottom: 6 }}>No Solana safety inputs resolved for this asset — score may be unavailable/insufficient-data (honest, not 0).</div> : null}
+      <div className="section-title">Deskairy score — our own signal check, NOT a CoinGecko field; NOT advice</div>
+      {d.solanaMintResolved === false ? <div className="src" style={{ marginBottom: 6 }}>No Solana safety inputs resolved for this asset — score may be unavailable (honest, not 0). {d.safetyScopeNote || ""}</div> : null}
       <div className="card">
-        <KV k="value (0-100, our calc)" v={d.ownScore?.value ?? "unknown"} /><KV k="confidence" v={d.ownScore?.confidence} /><div className="src">{d.ownScore?.methodology}</div>
-        {(d.ownScore?.factors || []).map((f: string, i: number) => <div className="src" key={i}>{f}</div>)}
+        {typeof d.ownScore?.value === "number" ? (
+          <div style={{ display: "flex", gap: 18, alignItems: "flex-start", flexWrap: "wrap" }}>
+            <div>
+              <div style={{ fontFamily: "var(--serif)", fontSize: 44, lineHeight: 1 }}>{d.ownScore.value}<span style={{ fontSize: 14, color: "var(--muted)" }}>/100</span></div>
+              <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <span className={`badge ${d.ownScore.value >= 75 ? "trust" : d.ownScore.value >= 50 ? "" : "warn"}`}>{d.ownScore.verdictLabel || "Signals"}</span>
+                <span className="badge unknown">Confidence: {d.ownScore.confidence}</span>
+              </div>
+            </div>
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <div style={{ height: 10, background: "#232323", borderRadius: 999, overflow: "hidden", margin: "6px 0 10px" }} role="img" aria-label={`Deskairy score ${d.ownScore.value} out of 100`}>
+                <div style={{ height: "100%", width: `${d.ownScore.value}%`, background: d.ownScore.value >= 75 ? "#2f9e63" : d.ownScore.value >= 50 ? "#e0a536" : "#d25555" }} />
+              </div>
+              <div style={{ fontSize: 14, marginBottom: 8 }}>{d.ownScore.plainSummary}</div>
+              <div className="src">{d.ownScore.confidence === "medium" || d.ownScore.confidence === "high" ? "Confidence medium/high means most checks below had data." : "Confidence low/unknown means several checks below had no data — unknowns were ignored, never counted as safe."}</div>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div style={{ fontFamily: "var(--serif)", fontSize: 26, marginBottom: 6 }}>Not enough data yet</div>
+            <div style={{ fontSize: 14 }}>{d.ownScore?.plainSummary || "Not enough checks had data to score this token."}</div>
+            <div className="src" style={{ marginTop: 6 }}>This is shown instead of 0 on purpose: 0 would look like a verdict. Try a more established token, or check again later.</div>
+          </div>
+        )}
+        <div style={{ marginTop: 14 }}>
+          {(d.ownScore?.factorsPlain || []).map((f: any, i: number) => (
+            <div key={i} style={{ display: "flex", gap: 10, padding: "6px 0", borderBottom: "1px dashed var(--line)", fontSize: 13.5 }}>
+              <span aria-hidden="true" style={{ fontWeight: 700, color: f.status === "good" ? "#2f9e63" : f.status === "bad" ? "#d25555" : "var(--muted)", flex: "none" }}>{f.status === "good" ? "✓" : f.status === "bad" ? "✗" : "?"}</span>
+              <span>{f.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className="src" style={{ marginTop: 10 }}>{d.ownScore?.methodology}</div>
+        <div className="notadvice">Descriptive signals only — not a safety guarantee, not financial advice. Lists like this can be fooled; do your own research.</div>
       </div>
 
       <div className="card"><div className="section-title" style={{ marginTop: 0 }}>Supply — how much is actually circulating?</div>
