@@ -74,10 +74,11 @@ export default function TokenPage() {
       <div className="section-title">1 · Identity / legitimacy</div>
       <div className="card">
         <KV k="canonical CoinGecko id" v={d.coinId} /><KV k="coingeckoCoinId" v={d.canonical?.coingeckoCoinId} /><KV k="Solana mint" v={d.solanaMint} />
-        <KV k="asset platform" v={d.canonical?.assetPlatformId} /><KV k="honeypot" v={String(t.isHoneypot ?? "unknown")} /><KV k="NSFW" v={yn(t.isNsfw)} /><KV k="`null value_usd` (unvalued/look-alike)" v={yn(d.canonical?.unvalued)} />
+        <KV k="asset platform" v={d.canonical?.assetPlatformId || "unknown"} /><KV k="Solana contract resolved" v={d.solanaMintResolved ? "yes" : "none resolved"} /><KV k="honeypot" v={String(t.isHoneypot ?? "unknown")} /><KV k="NSFW" v={yn(t.isNsfw)} />
       </div>
 
       <div className="section-title">2 · Safety + deeper rug signal — baseline is NOT proof of safety</div>
+      {d.solanaMintResolved === false ? <div className="card" style={{ borderColor: "#5a2b2b" }}><strong>No Solana contract resolved for this asset.</strong> <span className="src">{d.safetyScopeNote}</span></div> : d.resolvedViaWrapped ? <div className="src" style={{ marginBottom: 6 }}>Safety signals shown for the Solana wrapped contract resolved via CoinGecko platforms ({d.canonical?.coingeckoCoinId}); native asset itself has no Solana mint.</div> : null}
       <div className="grid">
         <div className="card">
           <div className="src" style={{ marginBottom: 6 }}>CoinGecko trust (attributed; NOT our scoring)</div>
@@ -120,6 +121,7 @@ export default function TokenPage() {
       </div>
 
       <div className="section-title">Own score — NOT a CoinGecko field; NOT advice</div>
+      {d.solanaMintResolved === false ? <div className="src" style={{ marginBottom: 6 }}>No Solana safety inputs resolved for this asset — score may be unavailable/insufficient-data (honest, not 0).</div> : null}
       <div className="card">
         <KV k="value (0-100, our calc)" v={d.ownScore?.value ?? "unknown"} /><KV k="confidence" v={d.ownScore?.confidence} /><div className="src">{d.ownScore?.methodology}</div>
         {(d.ownScore?.factors || []).map((f: string, i: number) => <div className="src" key={i}>{f}</div>)}

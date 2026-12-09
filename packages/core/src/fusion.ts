@@ -20,7 +20,7 @@ export function canonicalFromCoinGecko(search?: any, tokenInfo?: any, platform =
     symbol: (sCoin?.symbol || attrs.symbol || attrs.name || "").toString().toUpperCase() || undefined,
     name: sCoin?.name || attrs.name || undefined,
     isSolanaNative: platform === "solana",
-    unvalued: attrs.value_usd === null,
+    unvalued: attrs.value_usd === null ? true : undefined,
   };
 }
 

@@ -1,5 +1,5 @@
 // Complete verified token intel. CoinGecko CORE + Nansen + perps + own scoring + provenance. NOT advice. NOT fabricated. NOT resale. No key in client.
-// Research order + deeper rug signal (funding/coordinated/deployer) + honest unknown. Baseline != safe.
+// Resolution: mint OR coin-id/symbol -> CoinGecko coin -> Solana mint (platforms.solana) -> token-info/holders/pools. Safety is Solana-token scoped; honest banner when no mint.
 import { NextRequest, NextResponse } from "next/server";
 import { coingecko, nansen, solanaPerpLinks } from "@workspace/sources";
 import { canonicalFromCoinGecko, coinGeckoTrust, ownTrustScore, collectProvenance, buildNansenVerdict, DEFAULT_DISCLAIMER } from "@workspace/core";
@@ -28,42 +28,73 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const raw = id.trim();
   const lang = req.nextUrl.searchParams.get("lang") === "zh" ? "zh" : "en";
   const isMint = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(raw);
+  const emptyCg: any = { ok: false, status: 0, provenance: [] };
 
-  const searchP = coingecko.search(raw);
-  const tokenInfoP = isMint ? coingecko.tokenInfo(SOLANA, raw) : Promise.resolve({ ok: false, status: 0, provenance: [] } as any);
-  const onchainPriceP = isMint ? coingecko.onchainTokenPrice(SOLANA, raw) : Promise.resolve({ ok: false, status: 0, provenance: [] } as any);
-  const [search, tokenInfo, onchainPrice] = await Promise.all([searchP, tokenInfoP, onchainPriceP]);
+  // Phase 1: search (+ token-info/onchain-price immediately when input is a mint)
+  const [search, tokenInfo1, onchainPrice1] = await Promise.all([
+    coingecko.search(raw),
+    isMint ? coingecko.tokenInfo(SOLANA, raw) : Promise.resolve(emptyCg),
+    isMint ? coingecko.onchainTokenPrice(SOLANA, raw) : Promise.resolve(emptyCg),
+  ]);
+  const provisional = canonicalFromCoinGecko(search.data, tokenInfo1.data, SOLANA, isMint ? raw : undefined);
+  const marketId = provisional.coingeckoCoinId || provisional.coinId || (isMint ? undefined : raw.toLowerCase());
 
-  const canonical = canonicalFromCoinGecko(search.data, tokenInfo.data, SOLANA, isMint ? raw : undefined);
-  const symbol = canonical.symbol || raw.toUpperCase();
-  const marketId = canonical.coingeckoCoinId || canonical.coinId || (isMint ? undefined : raw.toLowerCase());
-  const coinId = marketId;
-  const mint = canonical.solanaMint || (isMint ? raw : undefined);
-
-  const coinP = marketId ? (lang === "zh" ? coingecko.coinByIdLocalized(marketId) : coingecko.coinById(marketId)) : Promise.resolve({ ok: false as const, status: 0, provenance: [] as never[] });
-  const coin = await coinP as any;
-  const trust = coinGeckoTrust(tokenInfo.data, coin.data?.market_data);
+  // Phase 2: coin market data (always; gives platforms.solana for coin/symbol inputs)
+  const coin: any = marketId ? await (lang === "zh" ? coingecko.coinByIdLocalized(marketId) : coingecko.coinById(marketId)) : emptyCg;
+  let resolvedMint: string | undefined = isMint ? raw : (coin.data?.platforms?.solana || provisional.solanaMint || undefined);
+  let wrappedProv: any[] = []; let resolvedViaWrapped = false;
+  if (!resolvedMint && !isMint && marketId) {
+    // Native coins (e.g. solana) have empty platforms; their wrapped coin carries the Solana contract (verified: wrapped-solana -> So111...).
+    const wrapped: any = await coingecko.coinById(`wrapped-${marketId}`);
+    wrappedProv = wrapped.provenance || [];
+    resolvedMint = wrapped.data?.platforms?.solana || undefined;
+    if (resolvedMint) resolvedViaWrapped = true;
+  }
+  const mint = resolvedMint;
+  const symbol = (coin.data?.symbol || provisional.symbol || raw.toUpperCase()).toString().toUpperCase();
   const localizedName = lang === "zh" ? ((coin.data?.localization?.zh || coin.data?.localization?.["zh-tw"] || coin.data?.localization?.zh_hk || undefined) as string | undefined) : undefined;
 
-  const [supply, holders, chart, holdersChart, tokenData] = await Promise.all([
-    coinId ? coingecko.supplyBreakdown(coinId) : Promise.resolve({ ok: false, provenance: [] } as any),
-    mint ? coingecko.topHolders(SOLANA, mint) : Promise.resolve({ ok: false, provenance: [] } as any),
-    coinId ? coingecko.marketChart(coinId, 30) : Promise.resolve({ ok: false, provenance: [] } as any),
-    mint ? coingecko.holdersChart(SOLANA, mint) : Promise.resolve({ ok: false, provenance: [] } as any),
-    mint ? coingecko.tokenData(SOLANA, mint) : Promise.resolve({ ok: false, provenance: [] } as any),
+  // Phase 3 (parallel): mint-scoped calls only when a Solana mint resolved; otherwise honest empty
+  const needTokenInfo = !!mint && !tokenInfo1.ok;
+  const needOnchainPrice = !!mint && !onchainPrice1.ok;
+  const [supply, holders, chart, holdersChart, tokenData, tokenInfo2, onchainPrice2] = await Promise.all([
+    marketId ? coingecko.supplyBreakdown(marketId) : Promise.resolve(emptyCg),
+    mint ? coingecko.topHolders(SOLANA, mint) : Promise.resolve(emptyCg),
+    marketId ? coingecko.marketChart(marketId, 30) : Promise.resolve(emptyCg),
+    mint ? coingecko.holdersChart(SOLANA, mint) : Promise.resolve(emptyCg),
+    mint ? coingecko.tokenData(SOLANA, mint) : Promise.resolve(emptyCg),
+    needTokenInfo ? coingecko.tokenInfo(SOLANA, mint as string) : Promise.resolve(emptyCg),
+    needOnchainPrice ? coingecko.onchainTokenPrice(SOLANA, mint as string) : Promise.resolve(emptyCg),
   ]);
+  const tokenInfo: any = tokenInfo1.ok ? tokenInfo1 : tokenInfo2;
+  const onchainPrice: any = onchainPrice1.ok ? onchainPrice1 : onchainPrice2;
+
   const poolReserves: number[] = tokenData.ok ? ((tokenData.data as any)?.included || []).map((x: any) => Number(x?.attributes?.reserve_in_usd)).filter((n: number) => Number.isFinite(n)) : [];
   const topPoolLiquidityUsd = poolReserves.length ? Math.max(...poolReserves) : undefined;
   const totalPoolLiquidityUsd = poolReserves.length ? poolReserves.reduce((a: number, b: number) => a + b, 0) : (Number((tokenData.data as any)?.data?.attributes?.total_reserve_in_usd) || undefined);
   const poolCount = poolReserves.length || undefined;
+
   const supplyBreakdown = supply.ok ? (supply.data ?? null) : null;
   const topHolders = holders.ok ? (holders.data ?? null) : null;
   const chartPoints = chart.ok ? samplePoints((chart.data as any)?.prices) : [];
   const holdersChartPoints = holdersChart.ok ? holdersPoints(holdersChart.data) : [];
 
   const attrs = (tokenInfo.data as any)?.data?.attributes || {};
+  const trust = coinGeckoTrust(tokenInfo.data, coin.data?.market_data);
+  const canonical = {
+    ...provisional,
+    coinId: marketId || provisional.coinId,
+    coingeckoCoinId: attrs.coingecko_coin_id || marketId || provisional.coingeckoCoinId,
+    solanaMint: mint,
+    symbol: coin.data?.symbol ? String(coin.data.symbol).toUpperCase() : provisional.symbol,
+    name: coin.data?.name || provisional.name,
+    assetPlatformId: mint ? "solana" : (Object.keys(coin.data?.platforms || {})[0] || undefined),
+    isSolanaNative: !!mint,
+    unvalued: undefined as boolean | undefined, // token-info has no value_usd field; do not fabricate (removed from UI)
+  };
+
   const deeperRug: Record<string, unknown> = {
-    liquidityLockedLp: undefined as boolean | undefined, // honest unknown; not always exposed
+    liquidityLockedLp: undefined as boolean | undefined,
     mintAuthorityRevoked: trust.mintAuthorityRevoked,
     freezeAuthorityRevoked: trust.freezeAuthorityRevoked,
     openMint: trust.mintAuthorityRevoked === false ? true : undefined,
@@ -87,7 +118,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (mint) {
     const [lab, sm] = await Promise.all([
       nansen.profilerLabels({ address: mint, chain: SOLANA }),
-      // timeframe is REQUIRED for tgm/token-information (verified live: 422 without it)
       nansen.tgmTokenInformation({ chain: SOLANA, token_address: mint, timeframe: "1d" }),
     ]);
     nansenLabels = lab.data; nansenProv = lab.provenance;
@@ -99,7 +129,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const [ff, rw, cp, wbs, fl, hd] = await Promise.all([
       nansen.profilerFirstFunder({ address: mint, chain: SOLANA }),
       nansen.profilerRelatedWallets({ address: mint, chain: SOLANA, pagination: { page: 1, per_page: 10 } }),
-      // date is a DateRange {from,to} in the live schema (verified)
       nansen.profilerCounterparties({ address: mint, chain: SOLANA, date: { from: iso(from), to: iso(to) }, pagination: { page: 1, per_page: 10 } }),
       nansen.tgmWhoBoughtSold({ chain: SOLANA, token_address: mint, pagination: { page: 1, per_page: 3 } }),
       nansen.tgmFlowIntelligence({ chain: SOLANA, token_address: mint, timeframe: "1d" }),
@@ -119,12 +148,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     deeperRug.deployerHistoryAcrossLaunches = { relatedCount: nansenVerdict.funding.relatedCount, firstFunder: nansenVerdict.funding.firstFunder, note: "honest; see verdict lines + raw details" };
   }
 
-  const perps = await solanaPerpLinks(symbol, coinId, canonical.rwaId);
+  const perps = await solanaPerpLinks(symbol, marketId, canonical.rwaId);
   const ownScore = ownTrustScore(trust, smartMoneyCount, { liquidityUsd: totalPoolLiquidityUsd, holdersCount: trust.holdersCount, deploymentKnown: !!nansenVerdict?.tokenInfo?.deploymentDate });
-  const provenance = collectProvenance(search.provenance, tokenInfo.provenance, onchainPrice.provenance, coin.provenance, nansenProv, supply.provenance, holders.provenance, chart.provenance, holdersChart.provenance, tokenData.provenance, ...perps.map(p => p.provenance));
+  const provenance = collectProvenance(search.provenance, tokenInfo1.provenance, onchainPrice1.provenance, coin.provenance, ...wrappedProv, nansenProv, supply.provenance, holders.provenance, chart.provenance, holdersChart.provenance, tokenData.provenance, tokenInfo2.provenance, onchainPrice2.provenance, ...perps.map(p => p.provenance));
+  const solanaMintResolved = !!mint;
+  const safetyScopeNote = solanaMintResolved ? null : "No Solana contract resolved for this asset via CoinGecko platforms — safety/deeper-rug signals are Solana-token scoped and honestly unknown here. Market + venue data still applies. Open a Solana mint (or a token with a Solana contract) for full safety signals.";
 
   return NextResponse.json({
-    canonical, symbol, coinId, solanaMint: mint, lang, localizedName,
+    canonical, symbol, coinId: marketId, solanaMint: mint, solanaMintResolved, resolvedViaWrapped, safetyScopeNote, lang, localizedName,
     coinGeckoTrust: trust, ownScore,
     market: coin.data?.market_data ?? null, onchainPrice: onchainPrice.data ?? null,
     chartPoints, chartOk: chart.ok, holdersChartPoints, holdersChartOk: holdersChart.ok,
