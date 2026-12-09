@@ -10,3 +10,5 @@ dist/
 coverage/
 *.tsbuildinfo
 apps/web/.env
+.vercel
+.env*
