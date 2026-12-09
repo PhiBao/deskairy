@@ -76,10 +76,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   let nansenFirstFunder: any; let nansenRelatedWallets: any; let nansenCounterparties: any; let nansenWhoBoughtSold: any; let nansenFlows: any; let nansenHolders: any; let nansenTokenInfo: any;
   let nansenVerdict: ReturnType<typeof buildNansenVerdict> | undefined;
   if (mint) {
-    const lab = await nansen.profilerLabels({ address: mint, chain: SOLANA });
+    const [lab, sm] = await Promise.all([
+      nansen.profilerLabels({ address: mint, chain: SOLANA }),
+      // timeframe is REQUIRED for tgm/token-information (verified live: 422 without it)
+      nansen.tgmTokenInformation({ chain: SOLANA, token_address: mint, timeframe: "1d" }),
+    ]);
     nansenLabels = lab.data; nansenProv = lab.provenance;
-    // timeframe is REQUIRED for tgm/token-information (verified live: 422 without it)
-    const sm = await nansen.tgmTokenInformation({ chain: SOLANA, token_address: mint, timeframe: "1d" });
     nansenTokenInfo = sm.data ?? null;
     smartMoneyCount = Array.isArray((sm.data as any)?.smart_money) ? (sm.data as any).smart_money.length : 0;
     nansenProv = nansenProv.concat(sm.provenance);

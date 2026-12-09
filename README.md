@@ -4,12 +4,12 @@
 
 **Powered by Coingecko · Data by Coingecko API · NOT investment advice · NOT CoinGecko endorsement · NOT data resale.**
 
-- **Live app:** _not deployed in this sandbox; see Running → production. Deploy to any Node host; no key in client. (Deploy before submission; founder Gate-3.)_
+- **Live app:** https://deskairy.vercel.app (Vercel; server-side proxy; no key in client; keys in project env, never in repo).
 - **Try it in 60 seconds:**
   1. `cp .env.example .env` then set `COINGECKO_API_KEY`, `SOSOVALUE_API_KEY`, `NANSEN_API_KEY`, `NEAR_AI_API_KEY` (server-side; **never commit real values**; never expose to client).
   2. `pnpm install && pnpm build && pnpm start` → open `http://localhost:3000`.
   3. On **News homepage**, read live SoSoValue news; **paste a Solana token** (e.g. `So11111111111111111111111111111111111111112`) → **verified token view**; open **Verified memo**; check **Verify panel**; open **Wallet**; open **Smart money**; **Solana-perps** chip per coin. 
-- **Proof:** see [docs/spike-result.md](docs/spike-result.md) (read-only spike `pnpm spike` `PASS=true`); provenance per field; exact API calls; own scoring labelled NOT CoinGecko; verification **hardware + signed reply, NOT truth**; `pnpm test` (39 tests). No fabricated; no key in client; no resale.
+- **Live:** https://deskairy.vercel.app · **Proof:** see [docs/spike-result.md](docs/spike-result.md) (read-only spike `pnpm spike` `PASS=true`); provenance per field; exact API calls; own scoring labelled NOT CoinGecko; verification **hardware + signed reply, NOT truth**; `pnpm test` (46 tests). No fabricated; no key in client; no resale.
 
 ---
 
@@ -62,7 +62,7 @@
 - **Prereq:** Node 20+, pnpm. 
 - `cp .env.example .env`; set keys server-side (`COINGECKO_API_KEY`,`SOSOVALUE_API_KEY`,`NANSEN_API_KEY`,`NEAR_AI_API_KEY`; optional `*_BASE_URL`,`NEAR_AI_MODEL`). **Never commit `.env`; no key in client; no key printed.** 
 - **Dev:** `pnpm install && pnpm dev`. **Build:** `pnpm build`. **Prod:** `pnpm build && pnpm start`. **Typecheck:** `pnpm typecheck`. **Test:** `pnpm test`. **Spike:** `pnpm spike`. 
-- **Deploy:** any Node host; set env server-side; `pnpm build && pnpm start`. **No key in client.** 
+- **Deploy:** live at https://deskairy.vercel.app (Vercel project `deskairy`, rootDirectory `apps/web`); redeploy `vercel --prod` from repo root after setting production env vars (`COINGECKO_API_KEY`,`SOSOVALUE_API_KEY`,`NANSEN_API_KEY`,`NEAR_AI_API_KEY`). Local: `pnpm build && pnpm start`. **No key in client.**
 
 ## Demo
 - **3-min story + mandatory ≤3-min public demo video (event) — NOT recorded; founder Gate-3 decision.** 
