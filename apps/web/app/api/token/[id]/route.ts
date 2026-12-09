@@ -2,7 +2,7 @@
 // Resolution: mint OR coin-id/symbol -> CoinGecko coin -> Solana mint (platforms.solana) -> token-info/holders/pools. Safety is Solana-token scoped; honest banner when no mint.
 import { NextRequest, NextResponse } from "next/server";
 import { coingecko, nansen, solanaPerpLinks } from "@workspace/sources";
-import { canonicalFromCoinGecko, coinGeckoTrust, ownTrustScore, collectProvenance, buildNansenVerdict, DEFAULT_DISCLAIMER } from "@workspace/core";
+import { canonicalFromCoinGecko, coinGeckoTrust, ownTrustScore, collectProvenance, buildNansenVerdict, parseSupplyBreakdown, parseTopHolders, DEFAULT_DISCLAIMER } from "@workspace/core";
 import { stripSecrets, unknownVerification } from "@workspace/verify";
 
 const SOLANA = "solana";
@@ -162,7 +162,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     nansenVerdict: nansenVerdict ?? null,
     nansenLabels: nansenLabels ?? null, smartMoneyCount, nansenTokenInfo,
     nansenFirstFunder, nansenRelatedWallets, nansenCounterparties, nansenWhoBoughtSold, nansenFlows, nansenHolders,
-    supplyBreakdown, topHolders, deeperRug,
+    supplyBreakdown, supplyFriendly: parseSupplyBreakdown(supplyBreakdown), topHolders, topHoldersFriendly: parseTopHolders(topHolders), deeperRug,
     solanaPerps: perps,
     verification: unknownVerification(true),
     provenance,

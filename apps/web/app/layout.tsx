@@ -54,11 +54,30 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
         <main className="main">{children}</main>
         <footer className="footer">
+          <div className="footer-grid">
+          <div>
           <div className="attr"><strong>Powered by Coingecko</strong> · Data by Coingecko API · attribution per CoinGecko guide · <strong>not endorsed</strong></div>
           <div className="disclaimer">
             Not investment advice. Not an offer or solicitation. Data is “as is”; no guarantee of accuracy, completeness, timeliness, or outcome.
             Any score/label shown is our own reproducible calculation, NOT a CoinGecko/Nansen/SoSoValue field. Verification checks hardware/signatures, NOT model correctness.
             No scam guarantee; no profit; no copy-trade guarantee. CoinGecko data is not resold. Not affiliated with or endorsed by CoinGecko. Nansen/SoSoValue/Near terms apply. Solana-perp links are link-only; no execution. Risk discipline: strict stop-loss; no averaging-down; sizing; NOT advice. CoinGecko localization (zh) shown on token pages where provided; honest unknown.
+          </div>
+          </div>
+          <div>
+            <div className="attr"><strong>Sources &amp; attribution</strong></div>
+            <div className="footer-links">
+              <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer noopener">CoinGecko API</a>
+              <a href="https://docs.nansen.ai" target="_blank" rel="noreferrer noopener">Nansen API</a>
+              <a href="https://m.sosovalue.com/developer/docs/guide" target="_blank" rel="noreferrer noopener">SoSoValue API</a>
+              <a href="https://docs.near.ai/cloud/verification" target="_blank" rel="noreferrer noopener">Near AI verification</a>
+              <a href="https://solana.com" target="_blank" rel="noreferrer noopener">Solana</a>
+            </div>
+            <div className="attr" style={{ marginTop: 14 }}><strong>deskairy</strong></div>
+            <div className="footer-links">
+              <a href="/">News</a><a href="/smart-money">Smart money</a><a href="/watchlist">Watchlist</a><a href="/portfolio">Portfolio</a>
+            </div>
+            <div className="src" style={{ marginTop: 10 }}>From Bitcoin to tokenized stocks — build on Solana with data that covers the long tail.</div>
+          </div>
           </div>
         </footer>
       </body>

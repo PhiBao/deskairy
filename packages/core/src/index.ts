@@ -6,3 +6,4 @@ export * from "./fusion";
 export * from "./newslink";
 export * from "./verdict";
 export * from "./portfolio";
+export * from "./supply";

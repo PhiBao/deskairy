@@ -127,9 +127,34 @@ export default function TokenPage() {
         {(d.ownScore?.factors || []).map((f: string, i: number) => <div className="src" key={i}>{f}</div>)}
       </div>
 
-      <div className="card"><div className="section-title" style={{ marginTop: 0 }}>Supply + holders (honest)</div>
-        <div className="src">supply breakdown: {JSON.stringify(d.supplyBreakdown ?? null)?.slice(0, 250) || "unknown"}</div>
-        <div className="src">top holders: {JSON.stringify(d.topHolders ?? null)?.slice(0, 250) || "unknown"}</div>
+      <div className="card"><div className="section-title" style={{ marginTop: 0 }}>Supply — how much is actually circulating?</div>
+        {d.supplyFriendly ? (<>
+          <div className="src" style={{ marginBottom: 8 }}>{d.supplyFriendly.summary}</div>
+          {d.supplyFriendly.circulatingPct !== undefined ? <div style={{ height: 10, background: "#232323", borderRadius: 999, overflow: "hidden", marginBottom: 10 }} title="Circulating share"><div style={{ height: "100%", width: `${Math.max(0, Math.min(100, d.supplyFriendly.circulatingPct))}%`, background: "#2f9e63" }} /></div> : null}
+          <KV k="Total supply" v={d.supplyFriendly.totalSupply !== undefined ? fmt(d.supplyFriendly.totalSupply) : "unknown"} />
+          <KV k="Circulating" v={d.supplyFriendly.circulatingSupply !== undefined ? `${fmt(d.supplyFriendly.circulatingSupply)} (${Number(d.supplyFriendly.circulatingPct ?? 0).toFixed(1)}%)` : "unknown"} />
+          <KV k="Non-circulating" v={d.supplyFriendly.nonCirculatingSupply !== undefined ? fmt(d.supplyFriendly.nonCirculatingSupply) : "not provided"} />
+          <KV k="Outstanding" v={d.supplyFriendly.outstandingSupply !== undefined ? fmt(d.supplyFriendly.outstandingSupply) : "not provided"} />
+          <KV k="Supply updated" v={d.supplyFriendly.lastUpdated || "unknown"} />
+          {(d.supplyFriendly.wallets || []).map((w: any, i: number) => <div className="kv" key={i}><b>{w.label || "Non-circulating wallet"}</b><span className="num" title={w.address || ""}>{truncStr(w.address)} · {w.percentage !== undefined ? `${Number(w.percentage).toFixed(2)}%` : "unknown"}{w.anomaly ? " · flagged" : ""}</span></div>)}
+        </>) : <div className="src">Supply breakdown unavailable (honest unknown).</div>}
+        <div className="section-title">Top holders — who could dump on you?</div>
+        {d.topHoldersFriendly?.holders?.length ? (<>
+          <div className="src" style={{ marginBottom: 8 }}>{d.topHoldersFriendly.summary}</div>
+          <div className="table-wrap"><table>
+            <thead><tr><th>#</th><th>Wallet</th><th>Amount</th><th>Share</th><th>Value</th></tr></thead>
+            <tbody>{d.topHoldersFriendly.holders.map((h: any, i: number) => (
+              <tr key={i}><td className="num">{h.rank ?? i + 1}</td>
+              <td><a href={`https://solscan.io/account/${h.address}`} target="_blank" rel="noreferrer noopener" title={h.address || ""}>{truncStr(h.address)}</a>{h.label ? <span className="badge trust" style={{ marginLeft: 6 }}>{h.label}</span> : null}</td>
+              <td className="num">{h.amount !== undefined ? fmt(h.amount) : "unknown"}</td>
+              <td className="num">{h.percentage !== undefined ? `${Number(h.percentage).toFixed(2)}%` : "unknown"}</td>
+              <td className="num">{fmtMoney(h.valueUsd)}</td></tr>
+            ))} </tbody></table></div>
+          <div className="src" style={{ marginTop: 6 }}>Shares are % of total supply (CoinGecko). LP/exchange/burn labels excluded in the adjusted figure above. NOT advice; concentration ≠ scam proof.</div>
+        </>) : <div className="src">Top holders unavailable (honest unknown).</div>}
+        <details style={{ marginTop: 10 }}><summary className="src">Raw supply + holders JSON (audit)</summary>
+          <pre className="src">{JSON.stringify({ supply: d.supplyBreakdown ?? null, topHolders: d.topHolders ?? null }, null, 1)?.slice(0, 2200)}</pre>
+        </details>
       </div>
 
       <div className="card">
@@ -164,6 +189,7 @@ export default function TokenPage() {
   );
 }
 function fmtMoney(v: any) { const n = Number(v); if (!Number.isFinite(n)) return "unknown"; const a = Math.abs(n); if (a >= 1e9) return `$${(n/1e9).toFixed(2)}B`; if (a >= 1e6) return `$${(n/1e6).toFixed(2)}M`; if (a >= 1e3) return `$${(n/1e3).toFixed(1)}k`; return `$${n.toFixed(2)}`; }
+function truncStr(s: any) { const v = String(s || ""); return v.length > 12 ? `${v.slice(0, 6)}…${v.slice(-4)}` : (v || "unknown"); }
 function KV({ k, v }: { k: string; v: any }) { return <div className="kv"><b>{k}</b><span className="num">{v === undefined || v === null ? "unknown" : String(v)}</span></div>; }
 function num(v: any) { const n = Number(v); return Number.isFinite(n) ? n : undefined; }
 function yn(v: any) { return v === true ? "yes" : v === false ? "no" : "unknown"; }
