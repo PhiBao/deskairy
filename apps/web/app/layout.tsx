@@ -39,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href="/">News</a>
               <a href="/smart-money">Smart money</a>
               <a href="/watchlist">Watchlist</a>
+              <a href="/portfolio">Portfolio</a>
               <WalletConnect />
             </nav>
           </div>

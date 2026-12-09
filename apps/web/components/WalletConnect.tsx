@@ -31,6 +31,6 @@ export default function WalletConnect() {
     setAddr(""); setMsg("Disconnected."); try { localStorage.removeItem(KEY); } catch {}
   }
 
-  if (addr) return <span className="wallet-addr" title={addr}><span>{addr.slice(0, 6)}…{addr.slice(-4)}</span><button className="btn-ghost" onClick={() => void disconnect()}>Disconnect</button>{msg ? <span className="wallet-msg"> {msg}</span> : null}</span>;
+  if (addr) return <span className="wallet-addr" title={addr}><a href="/portfolio" className="ticker-chip" style={{ marginRight: 4 }}>Portfolio</a><span>{addr.slice(0, 6)}…{addr.slice(-4)}</span><button className="btn-ghost" onClick={() => void disconnect()}>Disconnect</button>{msg ? <span className="wallet-msg"> {msg}</span> : null}</span>;
   return <span><button className="wallet-btn" onClick={() => void connect()}>Connect Solana</button>{msg ? <span className="wallet-msg"> {msg}</span> : null}</span>;
 }
