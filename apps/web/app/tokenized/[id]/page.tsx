@@ -47,13 +47,13 @@ export default function TokenizedPage() {
   if (!d) return <div className="card">Could not load; not fabricated.</div>;
   const rows: any[] = Array.isArray(d.rows) ? d.rows : [];
   const sum = d.summary || {};
-  const firstSolanaMint = (d.solanaCandidates || []).find((c: any) => c.mint)?.mint;
+  const firstAnalyze = (d.solanaCandidates || []).find((c: any) => c.analyzeHref)?.analyzeHref; const firstSolanaMint = (d.solanaCandidates || []).find((c: any) => c.mint)?.mint;
   const firstCoinId = (d.distinctCoins || [])[0];
   return (
     <section>
       <div className="tabbar">
         <a href="/">← News</a>
-        {firstSolanaMint ? <a href={`/token/${firstSolanaMint}`}>Analyze Solana contract →</a> : null}
+        {firstAnalyze ? <a href={firstAnalyze}>Analyze Solana contract →</a> : null}
         {firstCoinId ? <a href={`/memo/${firstCoinId}`}>Verified memo (first token)</a> : null}
         <button onClick={() => { try { void navigator.clipboard?.writeText(window.location.href); } catch {} }}>Copy share link</button>
       </div>
@@ -85,7 +85,7 @@ export default function TokenizedPage() {
             <span className="num">{c.mint ? <a href={c.analyzeHref} title={c.mint}>{trunc(c.mint, 8, 6)} → analyze</a> : c.analyzeHref ? <a href={c.analyzeHref}>analyze token</a> : "unknown"} · last {fmtMoney(c.lastUsd)}</span>
           </div>
         ))}
-        <div className="src">Mint shown truncated; full address on the analyze page. Verify issuer terms before trusting any contract.</div>
+        <div className="src">Mint shown truncated when CoinGecko returns a base58 mint; full address on the analyze page. Note: CoinGecko tickers may uppercase addresses upstream — analyze resolves via CoinGecko id, verify the contract on the analyze page before trusting it.</div>
       </div>
 
       <div className="section-title">4 · Related news (entity-linked) + Solana perps</div>
