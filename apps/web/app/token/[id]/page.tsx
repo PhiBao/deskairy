@@ -117,7 +117,7 @@ export default function TokenPage() {
         <KV k="price USD" v={num(price ?? md.current_price?.usd)} /><KV k="24h %" v={num(md.price_change_percentage_24h)} /><KV k="market cap" v={num(md.market_cap?.usd)} /><KV k="volume 24h" v={num(md.total_volume?.usd)} />
         <div style={{ marginTop: 10 }}><Sparkline points={d.chartPoints} label="Price history 30d (CoinGecko market_chart)" /></div>
         {Array.isArray(d.holdersChartPoints) && d.holdersChartPoints.length > 1 ? <div style={{ marginTop: 10 }}><Sparkline points={d.holdersChartPoints} label="Holders history (CoinGecko)" /></div> : null}
-        <div className="notadvice">Liquidity + CEX-vs-DEX + premium + fake-volume (trust) + pool depth; `null value_usd` honest; NOT advice.</div>
+        <div className="notadvice">Liquidity + CEX-vs-DEX + premium + fake-volume (trust) + pool depth; NOT advice.</div>
       </div>
 
       <div className="section-title">Own score — NOT a CoinGecko field; NOT advice</div>
