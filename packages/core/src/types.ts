@@ -62,6 +62,7 @@ export interface CoinGeckoTrust {
   mintAuthorityRevoked?: boolean;
   freezeAuthorityRevoked?: boolean;
   top10HoldersPct?: number;
+  holdersCount?: number;
   developerHoldingPct?: number;
   isAnomalous?: boolean;
   isNsfw?: boolean;

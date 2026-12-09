@@ -85,12 +85,15 @@ export default function TokenPage() {
           <KV k="mint authority revoked" v={yn(t.mintAuthorityRevoked)} /><KV k="freeze authority revoked" v={yn(t.freezeAuthorityRevoked)} />
           <KV k="honeypot" v={String(t.isHoneypot ?? "unknown")} /><KV k="top10 holders %" v={t.top10HoldersPct} />
           <KV k="developer address" v={dr.developerAddress} /><KV k="developer holding %" v={t.developerHoldingPct} /><KV k="anomalous" v={yn(t.isAnomalous)} />
+          <KV k="holders count (CoinGecko)" v={t.holdersCount ?? dr.holdersCount} />
+          <KV k="GT breakdown · pool" v={(t.gtBreakdown as any)?.pool} /><KV k="GT breakdown · transactions" v={(t.gtBreakdown as any)?.transaction} /><KV k="GT breakdown · info" v={(t.gtBreakdown as any)?.info} /><KV k="GT breakdown · holders" v={(t.gtBreakdown as any)?.holders} />
         </div>
         <div className="card">
           <div className="src" style={{ marginBottom: 6 }}>Deeper signal (sourced; honest `unknown`; NOT scam guarantee)</div>
-          <KV k="liquidity locked LP" v={yn(dr.liquidityLockedLp)} /><KV k="open mint" v={yn(dr.openMint)} /><KV k="contract age / created" v={dr.contractAgeCreatedAt} />
+          <KV k="top pool liquidity USD (CoinGecko)" v={fmtMoney(dr.topPoolLiquidityUsd)} /><KV k="total pool liquidity USD" v={fmtMoney(dr.totalPoolLiquidityUsd)} /><KV k="pools (top)" v={dr.poolCount} />
+          <KV k="LP lock (not exposed by CoinGecko for Solana here)" v="unknown" /><KV k="open mint" v={yn(dr.openMint)} /><KV k="deployment date (Nansen)" v={dr.contractAgeCreatedAt} />
           <KV k="holders concentration excludes" v={dr.holdersConcentrationExcludes} />
-          <KV k="funding sources (first funder + counterparties)" v={v.funding ? `first funder ${v.funding.firstFunder || "unknown"} · related ${v.funding.relatedCount ?? "unknown"} · counterparties ${v.funding.counterpartiesCount ?? "unknown"}` : "unknown"} />
+          <KV k="funding sources" v={v.flows || v.topTraders?.length ? `smart traders ${v.flows?.smartTraderWalletCount ?? "unknown"} wallets net ${fmtMoney(v.flows?.smartTraderNetUsd)} · top trader net ${v.topTraders?.[0] ? fmtMoney(v.topTraders[0].netUsd) : "unknown"} · first funder ${v.funding?.firstFunder || "unknown"}` : "unknown"} />
           <KV k="coordinated buys (who bought/sold top)" v={Array.isArray(v.topTraders) && v.topTraders.length ? `${v.topTraders.length} shown below` : "unknown"} />
           <KV k="disguised distribution cluster/sniper/bundler" v={dr.disguisedDistributionClusterSniperBundler ? "see CoinGecko GT + Nansen; honest" : "unknown"} />
           <KV k="deployer history across launches" v={v.funding?.relatedCount ? `related wallets ${v.funding.relatedCount}; honest per-wallet below` : "unknown"} />
@@ -158,6 +161,7 @@ export default function TokenPage() {
     </section>
   );
 }
+function fmtMoney(v: any) { const n = Number(v); if (!Number.isFinite(n)) return "unknown"; const a = Math.abs(n); if (a >= 1e9) return `$${(n/1e9).toFixed(2)}B`; if (a >= 1e6) return `$${(n/1e6).toFixed(2)}M`; if (a >= 1e3) return `$${(n/1e3).toFixed(1)}k`; return `$${n.toFixed(2)}`; }
 function KV({ k, v }: { k: string; v: any }) { return <div className="kv"><b>{k}</b><span className="num">{v === undefined || v === null ? "unknown" : String(v)}</span></div>; }
 function num(v: any) { const n = Number(v); return Number.isFinite(n) ? n : undefined; }
 function yn(v: any) { return v === true ? "yes" : v === false ? "no" : "unknown"; }

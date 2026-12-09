@@ -39,3 +39,22 @@ describe("disclaimer + attribution", () => {
     expect(DEFAULT_DISCLAIMER.ownScoring).toMatch(/NOT a CoinGecko/); expect(DEFAULT_DISCLAIMER.noResale).toMatch(/not resold|not re-distributed/i);
   });
 });
+
+describe("trust mapping fixes (mint yes -> false; holders distribution; score gate)", () => {
+  it("mint/freeze yes maps to false (not undefined)", () => {
+    const t = coinGeckoTrust({ data: { attributes: { mint_authority: "yes", freeze_authority: "yes" } } });
+    expect(t.mintAuthorityRevoked).toBe(false); expect(t.freezeAuthorityRevoked).toBe(false);
+  });
+  it("top10 + holders count from holders.distribution_percentage", () => {
+    const t = coinGeckoTrust({ data: { attributes: { holders: { count: 9685030, distribution_percentage: { top_10: "41.4944" } } } } });
+    expect(t.top10HoldersPct).toBeCloseTo(41.4944); expect(t.holdersCount).toBe(9685030);
+  });
+  it("insufficient known signals -> no numeric score (never fake 0)", () => {
+    const s = ownTrustScore({ source: "CoinGecko" });
+    expect(s.value).toBeUndefined(); expect(s.confidence).toBe("unknown");
+  });
+  it("enough known signals -> numeric score", () => {
+    const s = ownTrustScore({ source: "CoinGecko", gtVerified: true, gtScore: 90, isHoneypot: false, mintAuthorityRevoked: true, freezeAuthorityRevoked: true, developerHoldingPct: 0, isNsfw: false, holdersCount: 100 }, 5, { liquidityUsd: 50000, deploymentKnown: true });
+    expect(typeof s.value).toBe("number"); expect(s.confidence).not.toBe("unknown");
+  });
+});

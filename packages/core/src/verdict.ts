@@ -24,7 +24,7 @@ function pickAddr(o: any): string | undefined {
 export interface NansenVerdict {
   tokenInfo?: { name?: string; symbol?: string; deploymentDate?: string; marketCapUsd?: number; spot?: { buyVolumeUsd?: number; sellVolumeUsd?: number; buys?: number; sells?: number; uniqueBuyers?: number; uniqueSellers?: number; totalHolders?: number } };
   topTraders: { address?: string; label?: string; boughtUsd?: number; soldUsd?: number; netUsd?: number }[];
-  flows?: { smartTraderNetUsd?: number; whaleNetUsd?: number; topPnlNetUsd?: number; publicFigureNetUsd?: number; exchangeNetUsd?: number; freshNetUsd?: number; warnings?: string[] };
+  flows?: { smartTraderNetUsd?: number; smartTraderWalletCount?: number; whaleNetUsd?: number; topPnlNetUsd?: number; publicFigureNetUsd?: number; exchangeNetUsd?: number; freshNetUsd?: number; warnings?: string[] };
   holdersCount?: number;
   funding: { firstFunder?: string; relatedCount: number; counterpartiesCount: number };
   labelsCount: number;
@@ -60,7 +60,7 @@ export function buildNansenVerdict(input: {
       boughtUsd: num(r.bought_volume_usd), soldUsd: num(r.sold_volume_usd), netUsd: num(r.net_volume_usd),
     })),
     flows: (flowRow && Object.keys(flowRow).length) ? {
-      smartTraderNetUsd: num(flowRow.smart_trader_net_flow_usd),
+      smartTraderNetUsd: num(flowRow.smart_trader_net_flow_usd), smartTraderWalletCount: num(flowRow.smart_trader_wallet_count),
       whaleNetUsd: num(flowRow.whale_net_flow_usd),
       topPnlNetUsd: num(flowRow.top_pnl_net_flow_usd),
       publicFigureNetUsd: num(flowRow.public_figure_net_flow_usd),

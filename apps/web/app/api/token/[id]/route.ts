@@ -15,6 +15,8 @@ function samplePoints(pairs: unknown, max = 120): { t: number; p: number }[] {
 }
 function holdersPoints(raw: any): { t: number; p: number }[] {
   try {
+    const list = raw?.data?.attributes?.token_holders_list || raw?.attributes?.token_holders_list || raw?.token_holders_list;
+    if (Array.isArray(list)) return samplePoints(list.map((x: any) => Array.isArray(x) ? [Date.parse(String(x[0])), x[1]] : [Date.parse(String(x?.t ?? x?.timestamp ?? x?.date ?? "")), x?.p ?? x?.v ?? x?.value ?? x?.holders ?? x?.count]), 120);
     const cand = raw?.data?.attributes?.holders_chart || raw?.holders_chart || raw?.data || raw;
     const arr = Array.isArray(cand) ? cand : Array.isArray(cand?.holders) ? cand.holders : [];
     return samplePoints(arr.map((x: any) => Array.isArray(x) ? x : [x?.t ?? x?.timestamp ?? x?.date, x?.p ?? x?.v ?? x?.value ?? x?.holders ?? x?.count]), 120);
@@ -43,12 +45,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const trust = coinGeckoTrust(tokenInfo.data, coin.data?.market_data);
   const localizedName = lang === "zh" ? ((coin.data?.localization?.zh || coin.data?.localization?.["zh-tw"] || coin.data?.localization?.zh_hk || undefined) as string | undefined) : undefined;
 
-  const [supply, holders, chart, holdersChart] = await Promise.all([
+  const [supply, holders, chart, holdersChart, tokenData] = await Promise.all([
     coinId ? coingecko.supplyBreakdown(coinId) : Promise.resolve({ ok: false, provenance: [] } as any),
     mint ? coingecko.topHolders(SOLANA, mint) : Promise.resolve({ ok: false, provenance: [] } as any),
     coinId ? coingecko.marketChart(coinId, 30) : Promise.resolve({ ok: false, provenance: [] } as any),
     mint ? coingecko.holdersChart(SOLANA, mint) : Promise.resolve({ ok: false, provenance: [] } as any),
+    mint ? coingecko.tokenData(SOLANA, mint) : Promise.resolve({ ok: false, provenance: [] } as any),
   ]);
+  const poolReserves: number[] = tokenData.ok ? ((tokenData.data as any)?.included || []).map((x: any) => Number(x?.attributes?.reserve_in_usd)).filter((n: number) => Number.isFinite(n)) : [];
+  const topPoolLiquidityUsd = poolReserves.length ? Math.max(...poolReserves) : undefined;
+  const totalPoolLiquidityUsd = poolReserves.length ? poolReserves.reduce((a: number, b: number) => a + b, 0) : (Number((tokenData.data as any)?.data?.attributes?.total_reserve_in_usd) || undefined);
+  const poolCount = poolReserves.length || undefined;
   const supplyBreakdown = supply.ok ? (supply.data ?? null) : null;
   const topHolders = holders.ok ? (holders.data ?? null) : null;
   const chartPoints = chart.ok ? samplePoints((chart.data as any)?.prices) : [];
@@ -63,11 +70,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     isHoneypot: trust.isHoneypot ?? "unknown",
     top10HoldersPct: trust.top10HoldersPct,
     holdersConcentrationExcludes: "exchange/locked/burn where CoinGecko labels; honest",
-    contractAgeCreatedAt: attrs.created_at ?? (attrs.gt_score_details as any)?.creation ?? undefined,
+    contractAgeCreatedAt: attrs.created_at ?? undefined,
     isAnomalous: trust.isAnomalous,
     isNsfw: trust.isNsfw,
     developerAddress: attrs.developer_address ?? undefined,
     developerHoldingPct: trust.developerHoldingPct,
+    holdersCount: trust.holdersCount,
+    topPoolLiquidityUsd, totalPoolLiquidityUsd, poolCount,
     disguisedDistributionClusterSniperBundler: (trust.gtBreakdown as any)?.holders ? "see CoinGecko GT + Nansen cluster; honest" : undefined,
     note: "Baseline checks are table stakes, NOT proof of safety. Real signal = funding sources + coordinated buys + deployer history across launches; honest unknown; NOT scam guarantee; NOT advice; NOT fabricated.",
   };
@@ -103,14 +112,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       tokenInfo: nansenTokenInfo, whoBoughtSold: nansenWhoBoughtSold, flows: nansenFlows, holders: nansenHolders,
       firstFunder: nansenFirstFunder, relatedWallets: nansenRelatedWallets, counterparties: nansenCounterparties, labels: nansenLabels,
     });
+    if (nansenVerdict.tokenInfo?.deploymentDate) deeperRug.contractAgeCreatedAt = String(nansenVerdict.tokenInfo.deploymentDate).slice(0, 10);
+    if (typeof nansenVerdict.flows?.smartTraderWalletCount === "number") smartMoneyCount = nansenVerdict.flows.smartTraderWalletCount;
     deeperRug.fundingSources = nansenVerdict.funding;
     deeperRug.coordinatedBuys = nansenVerdict.topTraders.length ? nansenVerdict.topTraders : undefined;
     deeperRug.deployerHistoryAcrossLaunches = { relatedCount: nansenVerdict.funding.relatedCount, firstFunder: nansenVerdict.funding.firstFunder, note: "honest; see verdict lines + raw details" };
   }
 
   const perps = await solanaPerpLinks(symbol, coinId, canonical.rwaId);
-  const ownScore = ownTrustScore(trust, smartMoneyCount);
-  const provenance = collectProvenance(search.provenance, tokenInfo.provenance, onchainPrice.provenance, coin.provenance, nansenProv, supply.provenance, holders.provenance, chart.provenance, holdersChart.provenance, ...perps.map(p => p.provenance));
+  const ownScore = ownTrustScore(trust, smartMoneyCount, { liquidityUsd: totalPoolLiquidityUsd, holdersCount: trust.holdersCount, deploymentKnown: !!nansenVerdict?.tokenInfo?.deploymentDate });
+  const provenance = collectProvenance(search.provenance, tokenInfo.provenance, onchainPrice.provenance, coin.provenance, nansenProv, supply.provenance, holders.provenance, chart.provenance, holdersChart.provenance, tokenData.provenance, ...perps.map(p => p.provenance));
 
   return NextResponse.json({
     canonical, symbol, coinId, solanaMint: mint, lang, localizedName,
