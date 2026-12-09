@@ -69,7 +69,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       ...((coin as any).ok ? ["CoinGecko /coins/{id} market_data"] : []),
       ...(nansenVerdict ? ["Nansen TGM token-information + who-bought-sold + flow-intelligence"] : []),
       ...(sosoNews.length ? ["SoSoValue news search"] : []),
-      ["Solana perps linker (CoinGecko derivatives cross-check; link-only)"],
+      "Solana perps linker (CoinGecko derivatives cross-check; link-only)",
     ],
   };
 
