@@ -1,31 +1,82 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import VerifyStrip from "../../../components/VerifyStrip";
+
+function Sparkline({ points, label }: { points?: { t: number; p: number }[]; label: string }) {
+  if (!points || points.length < 2) return <div className="src">{label}: unknown (insufficient points; not fabricated)</div>;
+  const W = 640, H = 120, pad = 6;
+  const min = Math.min(...points.map(p => p.p)), max = Math.max(...points.map(p => p.p));
+  const range = max - min || 1;
+  const step = (W - pad * 2) / (points.length - 1);
+  const coords = points.map((p, i) => `${(pad + i * step).toFixed(1)},${(H - pad - ((p.p - min) / range) * (H - pad * 2)).toFixed(1)}`).join(" ");
+  return (
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="120" role="img" aria-label={label} style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 8 }}>
+        <polyline points={coords} fill="none" stroke="#1f4fd8" strokeWidth="2" />
+      </svg>
+      <div className="src">{label} · min {fmt(min)} · max {fmt(max)} · {points.length} pts · CoinGecko · gaps honest</div>
+    </div>
+  );
+}
+function fmt(n: number) { return Number.isFinite(n) ? (Math.abs(n) >= 1000 ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : Number(n.toFixed(4)).toString()) : "unknown"; }
 
 export default function TokenPage() {
   const params = useParams<{ id: string }>(); const id = params.id;
   const [d, setD] = useState<any>(null); const [loading, setLoading] = useState(true); const [err, setErr] = useState("");
-  useEffect(() => { void (async () => { try { const r = await fetch(`/api/token/${encodeURIComponent(id)}`); setD(await r.json()); } catch (e) { setErr(String(e)); } finally { setLoading(false); } })(); }, [id]);
+  const [lang, setLang] = useState<"en" | "zh">("en");
+  const [news, setNews] = useState<any[]>([]); const [newsNote, setNewsNote] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      setLoading(true);
+      try {
+        const r = await fetch(`/api/token/${encodeURIComponent(id)}?lang=${lang}`);
+        const j = await r.json();
+        if (!cancelled) { setD(j); setLoading(false); }
+        if (j && (j.symbol || j.solanaMint || j.coinId)) {
+          const qs = new URLSearchParams();
+          if (j.symbol) qs.set("symbol", j.symbol);
+          if (j.solanaMint) qs.set("mint", j.solanaMint);
+          if (j.coinId) qs.set("coinId", j.coinId);
+          qs.set("page_size", "5");
+          const nr = await fetch(`/api/news?${qs.toString()}`);
+          const nj = await nr.json().catch(() => null);
+          if (!cancelled && nj) { setNews(Array.isArray(nj.list) ? nj.list : []); setNewsNote(nj.note || ""); }
+        }
+      } catch (e) { if (!cancelled) { setErr(String(e)); setLoading(false); } }
+    })();
+    return () => { cancelled = true; };
+  }, [id, lang]);
+
   if (loading) return <div className="card">Resolving canonical identity + CoinGecko + Nansen…</div>;
   if (err || !d) return <div className="card">Could not load; not fabricated. {err}</div>;
 
   const md = d.market || {}; const price = md.current_price?.usd ?? (d.onchainPrice?.token_prices ? Object.values(d.onchainPrice.token_prices)[0] : undefined);
-  const t = d.coinGeckoTrust || {}; const dr = d.deeperRug || {};
+  const t = d.coinGeckoTrust || {}; const dr = d.deeperRug || {}; const v = d.nansenVerdict || {};
+  const displayName = lang === "zh" && d.localizedName ? d.localizedName : (d.name || d.symbol || id);
   return (
     <section>
-      <div className="tabbar"><a href="/">← News</a><a href={`/memo/${id}`}>Verified memo</a>{d.solanaMint ? <a href={`/wallet/${d.solanaMint}`}>Wallet</a> : null}</div>
-      <h1 className="h1">{d.name || d.symbol || id}</h1>
+      <div className="tabbar">
+        <a href="/">← News</a><a href={`/memo/${id}`}>Verified memo</a>{d.solanaMint ? <a href={`/wallet/${d.solanaMint}`}>Wallet</a> : null}
+        <button onClick={() => { try { void navigator.clipboard?.writeText(window.location.href); } catch {} }}>Copy share link</button>
+        <span>
+          <button onClick={() => setLang("en")} style={{ fontWeight: lang === "en" ? 700 : 400 }}>EN</button>{" "}
+          <button onClick={() => setLang("zh")} style={{ fontWeight: lang === "zh" ? 700 : 400 }}>中文</button>
+          <span className="src"> (CoinGecko localization where provided; honest unknown)</span>
+        </span>
+      </div>
+      <h1 className="h1">{displayName}</h1>
       <p className="sub">{d.symbol} {d.solanaMint ? <span className="src">{d.solanaMint}</span> : null} · <span className="badge notadvice">NOT advice</span> <span className="badge unknown">NOT CoinGecko endorsement</span></p>
       <p className="sub" style={{ fontSize: 12 }}>From 20 tabs to one verified view · working in ~90 seconds · every number → source · own scoring labelled · honest unknown · no fabricated.</p>
 
-      {/* 1 identity */}
       <div className="section-title">1 · Identity / legitimacy</div>
       <div className="card">
         <KV k="canonical CoinGecko id" v={d.coinId} /><KV k="coingeckoCoinId" v={d.canonical?.coingeckoCoinId} /><KV k="Solana mint" v={d.solanaMint} />
         <KV k="asset platform" v={d.canonical?.assetPlatformId} /><KV k="honeypot" v={String(t.isHoneypot ?? "unknown")} /><KV k="NSFW" v={yn(t.isNsfw)} /><KV k="`null value_usd` (unvalued/look-alike)" v={yn(d.canonical?.unvalued)} />
       </div>
 
-      {/* 2 safety + deeper rug (baseline != safe) */}
       <div className="section-title">2 · Safety + deeper rug signal — baseline is NOT proof of safety</div>
       <div className="grid">
         <div className="card">
@@ -39,53 +90,57 @@ export default function TokenPage() {
           <div className="src" style={{ marginBottom: 6 }}>Deeper signal (sourced; honest `unknown`; NOT scam guarantee)</div>
           <KV k="liquidity locked LP" v={yn(dr.liquidityLockedLp)} /><KV k="open mint" v={yn(dr.openMint)} /><KV k="contract age / created" v={dr.contractAgeCreatedAt} />
           <KV k="holders concentration excludes" v={dr.holdersConcentrationExcludes} />
-          <KV k="funding sources (first funder + counterparties)" v={dr.fundingSources ? "see Nansen" : "unknown"} />
-          <KV k="coordinated buys" v={d.nansenWhoBoughtSold ? "see Nansen" : "unknown"} /><KV k="disguised distribution cluster/sniper/bundler" v={dr.disguisedDistributionClusterSniperBundler ? "see CoinGecko GT + Nansen; honest" : "unknown"} />
-          <KV k="deployer history across launches" v={d.nansenRelatedWallets ? "see Nansen related-wallets; honest" : "unknown"} />
+          <KV k="funding sources (first funder + counterparties)" v={v.funding ? `first funder ${v.funding.firstFunder || "unknown"} · related ${v.funding.relatedCount ?? "unknown"} · counterparties ${v.funding.counterpartiesCount ?? "unknown"}` : "unknown"} />
+          <KV k="coordinated buys (who bought/sold top)" v={Array.isArray(v.topTraders) && v.topTraders.length ? `${v.topTraders.length} shown below` : "unknown"} />
+          <KV k="disguised distribution cluster/sniper/bundler" v={dr.disguisedDistributionClusterSniperBundler ? "see CoinGecko GT + Nansen; honest" : "unknown"} />
+          <KV k="deployer history across launches" v={v.funding?.relatedCount ? `related wallets ${v.funding.relatedCount}; honest per-wallet below` : "unknown"} />
         </div>
       </div>
       <div className="notadvice">{dr.note}</div>
 
-      {/* Nansen deeper */}
       <div className="card">
-        <div className="section-title" style={{ marginTop: 0 }}>Nansen (not event partner; NOT endorsed; NOT advice; honest; no copy guarantee)</div>
-        <div className="kv"><b>labels</b><span className="src">{JSON.stringify(d.nansenLabels ?? null)?.slice(0, 200) || "unknown"}</span></div>
-        <div className="kv"><b>first funder</b><span className="src">{JSON.stringify(d.nansenFirstFunder ?? null)?.slice(0, 200) || "unknown"}</span></div>
-        <div className="kv"><b>related wallets</b><span className="src">{JSON.stringify(d.nansenRelatedWallets ?? null)?.slice(0, 200) || "unknown"}</span></div>
-        <div className="kv"><b>counterparties</b><span className="src">{JSON.stringify(d.nansenCounterparties ?? null)?.slice(0, 200) || "unknown"}</span></div>
-        <div className="kv"><b>who bought/sold</b><span className="src">{JSON.stringify(d.nansenWhoBoughtSold ?? null)?.slice(0, 200) || "unknown"}</span></div>
-        <div className="kv"><b>flows</b><span className="src">{JSON.stringify(d.nansenFlows ?? null)?.slice(0, 200) || "unknown"}</span></div>
-        <div className="kv"><b>smart money count</b><span className="num">{d.smartMoneyCount}</span></div>
-        <div className="notadvice">Smart money ≠ safe; their PnL isn’t your PnL; NOT a copy-trade guarantee; NOT profit; NOT advice.</div>
+        <div className="section-title" style={{ marginTop: 0 }}>Nansen verdict (human lines; NOT endorsed; NOT advice; honest; no copy guarantee)</div>
+        {v.tokenInfo ? <div className="src">Token: {v.tokenInfo.name || "unknown"} ({v.tokenInfo.symbol || "unknown"}) · deployed {v.tokenInfo.deploymentDate || "unknown"} · mcap ${fmt(v.tokenInfo.marketCapUsd ?? NaN)} · spot buy ${fmt(v.tokenInfo.spot?.buyVolumeUsd ?? NaN)} / sell ${fmt(v.tokenInfo.spot?.sellVolumeUsd ?? NaN)} · buyers {v.tokenInfo.spot?.uniqueBuyers ?? "unknown"} / sellers {v.tokenInfo.spot?.uniqueSellers ?? "unknown"} · holders {v.tokenInfo.spot?.totalHolders ?? v.holdersCount ?? "unknown"}</div> : <div className="src">TokenGod info: unavailable/unknown (honest; not fabricated).</div>}
+        {Array.isArray(v.topTraders) && v.topTraders.length ? v.topTraders.map((x: any, i: number) => <div className="kv" key={i}><b>top trader {i + 1}</b><span className="num">{x.address || "unknown"}{x.label ? ` (${String(x.label).slice(0, 60)})` : ""} · bought ${fmt(x.boughtUsd ?? NaN)} · sold ${fmt(x.soldUsd ?? NaN)} · net ${fmt(x.netUsd ?? NaN)}</span></div>) : <div className="src">Who bought/sold: unknown on this page (honest).</div>}
+        {v.flows ? <div className="src">Flows 1d (USD net): smart traders {fmt(v.flows.smartTraderNetUsd ?? NaN)} ({v.flows.smartTraderWalletCount ?? "unknown"} wallets) · whales {fmt(v.flows.whaleNetUsd ?? NaN)} · top-PnL {fmt(v.flows.topPnlNetUsd ?? NaN)} · public figures {fmt(v.flows.publicFigureNetUsd ?? NaN)} · exchange {fmt(v.flows.exchangeNetUsd ?? NaN)}{v.flows.warnings?.length ? ` · warning: ${v.flows.warnings.join("; ")}` : ""}</div> : <div className="src">Flows: unknown (honest).</div>}
+        <div className="src">Labels: {v.labelsCount ?? 0} · related wallets: {v.funding?.relatedCount ?? "unknown"} · counterparties: {v.funding?.counterpartiesCount ?? "unknown"} · first funder: {v.funding?.firstFunder || "unknown"}</div>
+        <div className="notadvice">Smart money ≠ safe; their PnL isn’t your PnL; NOT a copy-trade guarantee; NOT profit; NOT advice; NOT CoinGecko endorsement.</div>
+        <details><summary className="src">Raw Nansen (details)</summary><pre className="src">{JSON.stringify({ labels: d.nansenLabels ?? null, tokenInfo: d.nansenTokenInfo ?? null, firstFunder: d.nansenFirstFunder ?? null, related: d.nansenRelatedWallets ?? null, counterparties: d.nansenCounterparties ?? null, flows: d.nansenFlows ?? null, holders: d.nansenHolders ?? null }, null, 1)?.slice(0, 2500)}</pre></details>
       </div>
 
-      {/* 3 market */}
       <div className="section-title">3 · Market + liquidity + cross-venue</div>
       <div className="card">
         <KV k="price USD" v={num(price ?? md.current_price?.usd)} /><KV k="24h %" v={num(md.price_change_percentage_24h)} /><KV k="market cap" v={num(md.market_cap?.usd)} /><KV k="volume 24h" v={num(md.total_volume?.usd)} />
+        <div style={{ marginTop: 10 }}><Sparkline points={d.chartPoints} label="Price history 30d (CoinGecko market_chart)" /></div>
+        {Array.isArray(d.holdersChartPoints) && d.holdersChartPoints.length > 1 ? <div style={{ marginTop: 10 }}><Sparkline points={d.holdersChartPoints} label="Holders history (CoinGecko)" /></div> : null}
         <div className="notadvice">Liquidity + CEX-vs-DEX + premium + fake-volume (trust) + pool depth; `null value_usd` honest; NOT advice.</div>
       </div>
 
-      {/* own score */}
       <div className="section-title">Own score — NOT a CoinGecko field; NOT advice</div>
       <div className="card">
         <KV k="value (0-100, our calc)" v={d.ownScore?.value ?? "unknown"} /><KV k="confidence" v={d.ownScore?.confidence} /><div className="src">{d.ownScore?.methodology}</div>
         {(d.ownScore?.factors || []).map((f: string, i: number) => <div className="src" key={i}>{f}</div>)}
       </div>
 
-      {/* supply + holders */}
       <div className="card"><div className="section-title" style={{ marginTop: 0 }}>Supply + holders (honest)</div>
         <div className="src">supply breakdown: {JSON.stringify(d.supplyBreakdown ?? null)?.slice(0, 250) || "unknown"}</div>
         <div className="src">top holders: {JSON.stringify(d.topHolders ?? null)?.slice(0, 250) || "unknown"}</div>
       </div>
 
-      {/* 4 Solana perps */}
+      <div className="card">
+        <div className="section-title" style={{ marginTop: 0 }}>Related news (SoSoValue, entity-linked)</div>
+        <div className="src">{newsNote || "Entity-linked via matched_currencies/tags/mint; unlinked labelled; not fabricated."}</div>
+        {news.length === 0 ? <div className="src">No linked news on this page (honest).</div> : news.slice(0, 5).map((n: any, i: number) => (
+          <div className="kv" key={i}><b>{n.original_link ? <a href={n.original_link} target="_blank" rel="noreferrer noopener">{String(n.title || "").slice(0, 120)}</a> : String(n.title || "").slice(0, 120)}</b><span className="badge">{n.deskairyLink?.linked ? "linked" : "unlinked"}</span></div>
+        ))}
+      </div>
+
       <div className="section-title">Solana perps — per coin (link-only; no execution; honest; NOT advice; NOT profit)</div>
       <div className="card">
         <div className="perps">
           {(d.solanaPerps || []).map((p: any, i: number) => (
             <span className="badge" key={i} title={p.note}>
-              {p.venue}{p.solanaVenue ? "" : " (cross-venue)"}: {p.marketUrl ? <a href={p.marketUrl} target="_blank" rel="noreferrer noopener">market</a> : <a href={p.searchUrl} target="_blank" rel="noreferrer noopener">search</a>} <span className="badge unknown">{p.available}</span>
+              {p.venue}{p.solanaVenue ? "" : " (cross-venue)"}: {p.marketUrl ? <a href={p.marketUrl} target="_blank" rel="noreferrer noopener">market</a> : <a href={p.searchUrl} target="_blank" rel="noreferrer noopener">search (unverified)</a>} <span className="badge unknown">{p.available}</span>
               {typeof p.fundingRate === "number" ? ` funding ${p.fundingRate}` : ""}{typeof p.openInterestUsd === "number" ? ` OI $${p.openInterestUsd}` : ""}
             </span>
           ))}
@@ -93,12 +148,10 @@ export default function TokenPage() {
         <div className="notadvice">Perps NOT guaranteed profitable; net-positive hard; liquidation; funding; OI; no execution; honest availability; NOT advice; risk discipline (stop-loss; no averaging-down; sizing).</div>
       </div>
 
-      {/* 5 verify */}
-      <div className="section-title">Verify panel (Near AI) — hardware + signed reply, NOT truth</div>
+      <div className="section-title">Verification status (Near AI) — hardware + signed reply, NOT truth</div>
       <div className="card">
-        <KV k="attestation" v={d.verification?.attestationVerified} /><KV k="TLS bound" v={d.verification?.tlsBound} /><KV k="response signature" v={d.verification?.responseSignatureVerified} /><KV k="signer" v={d.verification?.signer} /><KV k="confidential" v={yn(d.verification?.confidential)} />
-        <div className="src">{d.verification?.details?.note} <a href={d.verification?.verificationCenterUrl} target="_blank" rel="noreferrer noopener">Verification Center</a></div>
-        <div className="notadvice">“Verify offline”-style reproducible + provenance; own scoring labelled; NOT trustless accuracy; NOT CoinGecko endorsement.</div>
+        <VerifyStrip verification={d.verification} />
+        <div className="notadvice" style={{ marginTop: 8 }}>“Verify offline”-style reproducible + provenance; own scoring labelled; NOT trustless accuracy; NOT CoinGecko endorsement.</div>
       </div>
 
       <div className="src">Powered by Coingecko · Data by Coingecko API · own scoring NOT CoinGecko field · NOT advice · NOT endorsed · no data resale · honest unknown · no fabricated · no scam guarantee · no profit · no copy guarantee.</div>

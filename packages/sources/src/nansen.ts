@@ -8,15 +8,24 @@ export interface NansenResult<T = unknown> { ok: boolean; status: number; data?:
 
 async function nansenRequest<T = unknown>(path: string, body: unknown): Promise<NansenResult<T>> {
   const url = `${BASE}${path}`;
-  try {
-    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "apikey": KEY() }, body: JSON.stringify(body ?? {}) });
-    const text = await r.text(); let data: any; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-    const provenance = [prov("nansen", url)];
-    const num = (v: string | null) => { const n = Number(v); return Number.isFinite(n) ? n : undefined; };
-    const meta = { creditsCost: num(r.headers.get("X-Nansen-Credits-Cost")), creditsRemaining: num(r.headers.get("X-Nansen-Credits-Remaining")), requestId: r.headers.get("X-Request-Id") || undefined };
-    if (!r.ok) return { ok: false, status: r.status, error: JSON.stringify(data)?.slice(0, 400), provenance, ...meta };
-    return { ok: true, status: r.status, data: (data?.data ?? data) as T, provenance, ...meta };
-  } catch (e) { return { ok: false, status: 0, error: e instanceof Error ? e.message : String(e), provenance: [prov("nansen", url)] }; }
+  let lastStatus = 0; let lastData: any = null; let lastMeta: any = undefined;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "apikey": KEY() }, body: JSON.stringify(body ?? {}) });
+      const text = await r.text(); let data: any; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      const provenance = [prov("nansen", url)];
+      const num = (v: string | null) => { const n = Number(v); return Number.isFinite(n) ? n : undefined; };
+      const meta = { creditsCost: num(r.headers.get("X-Nansen-Credits-Cost")), creditsRemaining: num(r.headers.get("X-Nansen-Credits-Remaining")), requestId: r.headers.get("X-Request-Id") || undefined };
+      lastStatus = r.status; lastData = data; lastMeta = meta;
+      if (r.status === 429 && attempt === 0) { await new Promise(res => setTimeout(res, process.env.VITEST ? 0 : 800)); continue; }
+      if (!r.ok) return { ok: false, status: r.status, error: JSON.stringify(data)?.slice(0, 400), provenance, ...meta };
+      return { ok: true, status: r.status, data: (data?.data ?? data) as T, provenance, ...meta };
+    } catch (e) {
+      if (attempt === 0) continue;
+      return { ok: false, status: 0, error: e instanceof Error ? e.message : String(e), provenance: [prov("nansen", url)] };
+    }
+  }
+  return { ok: false, status: lastStatus, error: JSON.stringify(lastData)?.slice(0, 400), provenance: [prov("nansen", url)], ...(lastMeta || {}) };
 }
 
 export const nansen = {

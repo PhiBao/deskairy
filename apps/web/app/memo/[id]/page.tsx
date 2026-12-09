@@ -1,6 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import VerifyStrip from "../../../components/VerifyStrip";
+
+function exportMemo(d: any) {
+  try {
+    const body = `${String(d.memoMarkdown || "")}\n\n---\n${d.attribution || ""}\n${d.disclaimer?.notAdvice || ""}\nSources: ${((d.evidenceSources || []) as string[]).join("; ")}\n`; 
+    const blob = new Blob([body], { type: "text/markdown" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "deskairy-memo.md"; a.click(); URL.revokeObjectURL(url);
+  } catch {}
+}
 
 export default function MemoPage() {
   const params = useParams<{ id: string }>(); const id = params.id;
@@ -19,14 +27,14 @@ export default function MemoPage() {
         {(d.evidenceSources || []).map((s: string, i: number) => <div className="src" key={i}>• {s}</div>)}
         {(d.evidenceSources || []).length === 0 ? <div className="src">No sourced evidence; NOT fabricated.</div> : null}
       </div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+        <button onClick={() => { try { void navigator.clipboard?.writeText(window.location.href); } catch {} }}>Copy share link</button>
+        <button onClick={() => exportMemo(d)}>Export memo (.md)</button>
+        {!d.llmOk && d.llmError ? <span className="badge warn">LLM error: {String(d.llmError).slice(0, 160)}</span> : null}
+      </div>
       <div className="card">
-        <div className="section-title">Verify panel — hardware + signed reply, NOT truth</div>
-        <div className="kv"><b>attestation</b><span>{d.verification?.attestationVerified}</span></div>
-        <div className="kv"><b>TLS bound</b><span>{d.verification?.tlsBound}</span></div>
-        <div className="kv"><b>response signature</b><span>{d.verification?.responseSignatureVerified}</span></div>
-        <div className="kv"><b>signer</b><span>{d.verification?.signer}</span></div>
-        <div className="kv"><b>confidential</b><span>{String(d.verification?.confidential)}</span></div>
-        <div className="notadvice">{d.verification?.details?.note}</div>
+        <div className="section-title">Verification status — hardware + signed reply, NOT truth</div>
+        <VerifyStrip verification={d.verification} />
       </div>
       <div className="src">{d.attribution}</div>
       <div className="notadvice">{d.disclaimer?.notAdvice}</div>

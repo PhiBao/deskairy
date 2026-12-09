@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { ReactNode } from "react";
+import WalletConnect from "../components/WalletConnect";
 
 export const metadata = {
   title: "deskairy",
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <a href="/">News</a>
             <a href="/smart-money">Smart money</a>
             <a href="/watchlist">Watchlist</a>
+            <WalletConnect />
           </nav>
         </header>
         <main className="main">{children}</main>
@@ -24,7 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="disclaimer">
             Not investment advice. Not an offer or solicitation. Data is “as is”; no guarantee of accuracy, completeness, timeliness, or outcome.
             Any score/label shown is our own reproducible calculation, NOT a CoinGecko/Nansen/SoSoValue field. Verification checks hardware/signatures, NOT model correctness.
-            No scam guarantee; no profit; no copy-trade guarantee. CoinGecko data is not resold. Not affiliated with or endorsed by CoinGecko. Nansen/SoSoValue/Near terms apply. Solana-perp links are link-only; no execution. Risk discipline: strict stop-loss; no averaging-down; sizing; NOT advice. CoinGecko offers Chinese locale (zh); app UI is English; data honest.
+            No scam guarantee; no profit; no copy-trade guarantee. CoinGecko data is not resold. Not affiliated with or endorsed by CoinGecko. Nansen/SoSoValue/Near terms apply. Solana-perp links are link-only; no execution. Risk discipline: strict stop-loss; no averaging-down; sizing; NOT advice. CoinGecko localization (zh) shown on token pages where provided; honest unknown.
           </div>
         </footer>
       </body>
