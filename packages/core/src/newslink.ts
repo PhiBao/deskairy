@@ -6,12 +6,20 @@ export const KNOWN_SOLANA_CURRENCY_SYMBOLS = new Set(["SOL", "MSOL", "JUP", "PUM
 
 function norm(s: unknown): string { return String(s ?? "").trim().toUpperCase(); }
 
+export function stripHtml(input: unknown): string {
+  return String(input ?? "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, " ").trim();
+}
+
 export function matchNewsItem(item: any, q: NewsEntityQuery): { linked: boolean; reasons: string[] } {
   const reasons: string[] = [];
   const sym = norm(q.symbol);
   const mint = (q.mint || "").trim();
   const coinId = (q.coinId || "").trim().toLowerCase();
   const rwaId = (q.rwaId || "").trim().toLowerCase();
+  const qName = (q.name || "").trim();
 
   const matched = Array.isArray(item?.matched_currencies) ? item.matched_currencies : [];
   for (const m of matched) {
@@ -19,15 +27,27 @@ export function matchNewsItem(item: any, q: NewsEntityQuery): { linked: boolean;
     if (sym && ms === sym) reasons.push(`matched_currencies symbol ${ms}`);
     if (coinId && norm(m?.name).toLowerCase() === coinId) reasons.push(`matched_currencies name ${m?.name}`);
   }
+  for (const ms of (Array.isArray(item?.matchedSymbols) ? item.matchedSymbols : [])) {
+    if (sym && norm(ms) === sym) reasons.push(`matched symbol ${sym}`);
+  }
+  for (const cid of (Array.isArray(item?.related_coin_ids) ? item.related_coin_ids : [])) {
+    if (coinId && String(cid).toLowerCase() === coinId) reasons.push(`related coin ${coinId}`);
+  }
 
   const tags: string[] = Array.isArray(item?.tags) ? item.tags.map((t: unknown) => String(t)) : [];
   if (sym && tags.some(t => norm(t) === sym)) reasons.push(`tag ${sym}`);
   if (mint && tags.some(t => t === mint)) reasons.push(`tag mint`);
   if (coinId && tags.some(t => t.toLowerCase() === coinId)) reasons.push(`tag ${coinId}`);
 
-  const hay = `${item?.title || ""} ${item?.content || ""} ${item?.original_link || ""}`;
+  const hay = stripHtml(`${item?.title || ""} ${item?.content || ""} ${item?.original_link || ""}`);
   if (mint && hay.includes(mint)) reasons.push("mint in content/link");
   if (rwaId && hay.toLowerCase().includes(rwaId)) reasons.push(`rwaId ${rwaId} in content`);
+  // Same signals extractTickers uses: cashtag + known symbol as a whole word + asset name as a whole word.
+  if (sym) {
+    if (new RegExp(`\\$${sym}\\b`, "i").test(hay)) reasons.push(`cashtag $${sym} in title`);
+    else if (new RegExp(`\\b${sym}\\b`).test(hay)) reasons.push(`symbol ${sym} in title`);
+  }
+  if (qName && qName.length >= 4 && new RegExp(`\\b${qName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(hay)) reasons.push(`name "${qName}" in title`);
 
   return { linked: reasons.length > 0, reasons };
 }
@@ -87,7 +107,7 @@ export function extractTickers(item: any): string[] {
   const knownTags = new Set([...Object.keys(RWA_SYMBOL_TO_ID), ...Object.keys(CRYPTO_SYMBOL_TO_COINID)]);
   const tags: string[] = Array.isArray(item?.tags) ? item.tags.map((t: unknown) => String(t)) : [];
   for (const t of tags) { const u = norm(t); if (knownTags.has(u)) add(u); }
-  const title = `${item?.title || ""} ${item?.content || ""}`;
+  const title = stripHtml(`${item?.title || ""} ${item?.content || ""}`);
   for (const m of title.matchAll(/\$([A-Za-z]{2,10})\b/g)) add(m[1]);
   const known = new Set([...Object.keys(RWA_SYMBOL_TO_ID), ...Object.keys(CRYPTO_SYMBOL_TO_COINID)]);
   for (const k of known) { if (new RegExp(`\\b${k}\\b`).test(title)) add(k); }

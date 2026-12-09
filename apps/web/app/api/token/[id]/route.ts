@@ -6,6 +6,9 @@ import { canonicalFromCoinGecko, coinGeckoTrust, ownTrustScore, collectProvenanc
 import { stripSecrets, unknownVerification } from "@workspace/verify";
 
 const SOLANA = "solana";
+// Short in-memory cache of OUR computed response (60s; warm-instance only). Not raw-data resale; refreshes within ToS caching bounds.
+const tokenCache = new Map<string, { at: number; payload: any }>();
+const TOKEN_TTL_MS = 60_000;
 
 function samplePoints(pairs: unknown, max = 120): { t: number; p: number }[] {
   if (!Array.isArray(pairs)) return [];
@@ -27,6 +30,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const raw = id.trim();
   const lang = req.nextUrl.searchParams.get("lang") === "zh" ? "zh" : "en";
+  const cacheKey = `${raw}|${lang}`;
+  const hit = tokenCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < TOKEN_TTL_MS) return NextResponse.json(JSON.parse(JSON.stringify(hit.payload)));
   const isMint = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(raw);
   const emptyCg: any = { ok: false, status: 0, provenance: [] };
 
@@ -155,7 +161,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const solanaMintResolved = !!mint;
   const safetyScopeNote = solanaMintResolved ? null : "No Solana contract resolved for this asset via CoinGecko platforms — safety/deeper-rug signals are Solana-token scoped and honestly unknown here. Market + venue data still applies. Open a Solana mint (or a token with a Solana contract) for full safety signals.";
 
-  return NextResponse.json({
+  const payload = {
     canonical, symbol, coinId: marketId, solanaMint: mint, solanaMintResolved, resolvedViaWrapped, safetyScopeNote, lang, localizedName,
     coinGeckoTrust: trust, ownScore,
     market: coin.data?.market_data ?? null, onchainPrice: onchainPrice.data ?? null,
@@ -169,5 +175,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     provenance,
     notAdvice: true, notEndorsed: true, disclaimer: DEFAULT_DISCLAIMER,
     note: stripSecrets("Own score NOT a CoinGecko field; NOT advice; NOT CoinGecko endorsement; data as-is; honest unknown; baseline != safe; verification!=correctness."),
-  });
+  };
+  tokenCache.set(cacheKey, { at: Date.now(), payload });
+  return NextResponse.json(payload);
 }

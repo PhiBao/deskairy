@@ -5,10 +5,10 @@ export interface StripItem { label: string; status: string; tone: "ok" | "pendin
 /** Honest strip: real statuses only. Verification checks hardware + signed reply, NOT model correctness. */
 export function verificationStrip(v: Verification | undefined): StripItem[] {
   if (!v) return [{ label: "Confidential transport (Near-AI TEE)", status: "configured", tone: "ok" }, { label: "Hardware attestation", status: "pending SDK verification", tone: "pending" }, { label: "Response signature", status: "pending SDK verification", tone: "pending" }, { label: "Model correctness", status: "never claimed", tone: "never" }];
-  const pending = (s: string) => s === "verified" ? "verified" : s === "failed" ? "failed" : "pending SDK verification";
+  const pending = (s: string) => s === "verified" ? "verified" : s === "failed" ? "failed" : s === "partial" ? "present — partial (see note)" : "pending SDK verification";
   return [
     { label: "Confidential transport (Near-AI TEE)", status: v.confidential ? "configured" : "unknown", tone: v.confidential ? "ok" : "pending" },
-    { label: "Hardware attestation", status: pending(v.attestationVerified), tone: v.attestationVerified === "verified" ? "ok" : "pending" },
+    { label: "Hardware attestation", status: pending(v.attestationVerified), tone: (v.attestationVerified === "verified" || v.attestationVerified === "partial") ? "ok" : "pending" },
     { label: "Response signature", status: pending(v.responseSignatureVerified), tone: v.responseSignatureVerified === "verified" ? "ok" : "pending" },
     { label: "TLS binding", status: pending(v.tlsBound), tone: v.tlsBound === "verified" ? "ok" : "pending" },
     { label: "Signer", status: v.signer && v.signer !== "unknown" ? v.signer : "unknown", tone: "pending" },

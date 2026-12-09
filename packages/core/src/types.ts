@@ -182,7 +182,7 @@ export interface Verification {
   /** Near-AI */
   provider: "near";
   /** hardware-signed evidence (attestation) */
-  attestationVerified: "unknown" | "verified" | "failed";
+  attestationVerified: "unknown" | "verified" | "failed" | "partial";
   /** TLS connection binding */
   tlsBound: "unknown" | "verified" | "failed";
   /** signed record vs exact request/response bytes */

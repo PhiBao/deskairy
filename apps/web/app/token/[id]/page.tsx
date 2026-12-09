@@ -40,6 +40,7 @@ export default function TokenPage() {
           if (j.symbol) qs.set("symbol", j.symbol);
           if (j.solanaMint) qs.set("mint", j.solanaMint);
           if (j.coinId) qs.set("coinId", j.coinId);
+          const nm = j.canonical?.name || j.name; if (nm) qs.set("name", nm);
           qs.set("page_size", "5");
           const nr = await fetch(`/api/news?${qs.toString()}`);
           const nj = await nr.json().catch(() => null);

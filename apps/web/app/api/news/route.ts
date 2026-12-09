@@ -1,7 +1,7 @@
 // Multi-source news: SoSoValue (primary) + CoinGecko News + CoinGecko Insights. Entity-linked via matched_currencies/related ids/tags/mint (NO keyword regex). Human category labels. Server-side keys. No fabricated.
 import { NextRequest, NextResponse } from "next/server";
 import { sosovalue, coingecko } from "@workspace/sources";
-import { annotateNews, categoryLabel, extractTickers, CRYPTO_SYMBOL_TO_COINID } from "@workspace/core";
+import { annotateNews, categoryLabel, extractTickers, stripHtml, CRYPTO_SYMBOL_TO_COINID } from "@workspace/core";
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
@@ -32,7 +32,8 @@ export async function GET(req: NextRequest) {
 
   const sosoList: any[] = Array.isArray((sosoRes.data as any)?.list) ? (sosoRes.data as any).list : Array.isArray(sosoRes.data) ? (sosoRes.data as any) : [];
   const sosoItems = sosoList.map(n => {
-    const a: any = annotateNews(n, entity);
+    const clean = { ...n, title: stripHtml(n.title), content: n.content ? stripHtml(n.content) : n.content };
+    const a: any = annotateNews(clean, entity);
     return { ...a, feedSource: "SoSoValue", categoryLabel: categoryLabel(n.category, "sosovalue"), tickers: extractTickers(a) };
   });
 
@@ -46,13 +47,13 @@ export async function GET(req: NextRequest) {
     cgProv.push(...cgNews.provenance, ...cgInsights.provenance);
     const newsArr: any[] = Array.isArray(cgNews.data) ? (cgNews.data as any) : [];
     cgItems.push(...newsArr.map((n: any) => {
-      const base = { id: n.url, title: n.title, original_link: n.url, source_link: n.url, release_time: Date.parse(n.posted_at || "") || undefined, author: n.author, source_name: n.source_name, related_coin_ids: n.related_coin_ids, matched_currencies: undefined, tags: [] };
+      const base = { id: n.url, title: stripHtml(n.title), original_link: n.url, source_link: n.url, release_time: Date.parse(n.posted_at || "") || undefined, author: n.author, source_name: n.source_name, related_coin_ids: n.related_coin_ids, matched_currencies: undefined, tags: [] };
       const a: any = annotateNews(base, entity);
       return { ...a, feedSource: "CoinGecko News", categoryLabel: "CoinGecko News", tickers: extractTickers(a) };
     }));
     const insArr: any[] = Array.isArray(cgInsights.data) ? (cgInsights.data as any) : [];
     cgItems.push(...insArr.map((n: any) => {
-      const base = { id: `insight-${n.posted_at}-${(n.title || "").slice(0, 40)}`, title: n.title, content: n.description, original_link: "https://www.coingecko.com/en/insights", source_link: "https://www.coingecko.com/en/insights", release_time: Date.parse(n.posted_at || "") || undefined, related_coin_ids: n.related_coin_ids, matched_currencies: undefined, tags: [] };
+      const base = { id: `insight-${n.posted_at}-${(n.title || "").slice(0, 40)}`, title: stripHtml(n.title), content: n.description ? stripHtml(n.description) : n.description, original_link: "https://www.coingecko.com/en/insights", source_link: "https://www.coingecko.com/en/insights", release_time: Date.parse(n.posted_at || "") || undefined, related_coin_ids: n.related_coin_ids, matched_currencies: undefined, tags: [] };
       const a: any = annotateNews(base, entity);
       return { ...a, feedSource: "CoinGecko Insights", categoryLabel: "AI Insight", tickers: extractTickers(a) };
     }));

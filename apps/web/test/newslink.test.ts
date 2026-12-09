@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchNewsItem, annotateNews, isSolanaCurrencySymbol } from "@workspace/core";
+import { matchNewsItem, annotateNews, isSolanaCurrencySymbol, stripHtml } from "@workspace/core";
 
 describe("entity-linked news (matched_currencies/tags/mint; no regex; honest unlinked)", () => {
   it("links by matched_currencies symbol", () => {
@@ -40,5 +40,23 @@ describe("human labels + ticker chips (RWA analyze links)", () => {
     expect(tickerAnalyzeHref("AAPL")).toBe("/tokenized/apple");
     expect(tickerAnalyzeHref("SOL")).toBe("/token/solana");
     expect(isRwaTicker("NVDA")).toBe(true); expect(isRwaTicker("SOL")).toBe(false);
+  });
+});
+
+describe("unified linking: title-known-symbol + name + cashtag (same signals as chips)", () => {
+  it("strips html before matching (SoSoValue span titles)", () => {
+    const item = { title: '<span style="color:#F00">Solana</span> backs Tether pilot', matched_currencies: null, tags: [] };
+    expect(matchNewsItem(item, { symbol: "SOL", name: "Solana" }).linked).toBe(true);
+    expect(matchNewsItem(item, { symbol: "SOL", name: "Solana" }).reasons.join(" ")).toMatch(/name/);
+  });
+  it("cashtag + whole-word symbol link; plain substring does not", () => {
+    expect(matchNewsItem({ title: "Analysts love $SOL now" }, { symbol: "SOL" }).linked).toBe(true);
+    expect(matchNewsItem({ title: "absolute solution deployed" }, { symbol: "SOL" }).linked).toBe(false);
+  });
+  it("related_coin_ids links CoinGecko news by coinId", () => {
+    expect(matchNewsItem({ title: "x", related_coin_ids: ["solana"] }, { coinId: "solana" }).linked).toBe(true);
+  });
+  it("stripHtml decodes + collapses", () => {
+    expect(stripHtml('<span style="color:#F00">Solana</span> &amp; more')).toBe("Solana & more");
   });
 });
