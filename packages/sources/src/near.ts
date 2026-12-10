@@ -28,6 +28,11 @@ async function attempt(model: string, systemPrompt: string, userContent: string)
       const content = raw?.choices?.[0]?.message?.content;
       if ((r.status === 429 || r.status === 503) && i === 0) { await new Promise(res => setTimeout(res, process.env.VITEST ? 0 : 1500)); continue; }
       if (!r.ok) return { ok: false, status: r.status, error: JSON.stringify(raw)?.slice(0, 400), requestBody: bodyStr };
+      // An HTTP 200 with an empty reply is a failure, not a memo. Treat it like
+      // a soft overload so chat() can try the next attested model.
+      if (typeof content !== "string" || !content.trim()) {
+        return { ok: false, status: r.status, error: "empty reply from attested model", requestBody: bodyStr };
+      }
       return { ok: true, status: r.status, content, raw, chatId: raw?.id, modelUsed: raw?.model, requestBody: bodyStr, responseRawText: rawText, verificationHints: { requestId: raw?.id, signer: undefined } };
     } catch (e) {
       const name = e instanceof Error ? e.name : "";

@@ -122,6 +122,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     provenance: [...search.provenance, ...(tokenInfoEff.provenance || []), ...(coin as any).provenance, ...nansenProv, ...sosoProv, ...perps.flatMap(p => p.provenance)],
     note: "Confidential inference (Near-AI TEE); no keys sent; NOT advice; NOT CoinGecko endorsement; NOT data resale; verification!=correctness; unknown where unsourced; baseline != safe.",
   };
-  if (payload.llmOk) memoCache.set(cacheKey, { at: Date.now(), payload }); // never cache failures
+  // Only cache a real memo: an empty/placeholder reply is a failure in disguise,
+  // and caching it would pin "No memo produced" for five minutes.
+  if (payload.llmOk && memoMarkdown.length > 80 && !memoMarkdown.startsWith("(")) {
+    memoCache.set(cacheKey, { at: Date.now(), payload });
+  }
   return NextResponse.json(payload);
 }
