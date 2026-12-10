@@ -2,6 +2,8 @@
 
 **Command:** `pnpm spike`. **Result:** `PASS=true`.
 
+This is a read-only smoke test. The live app goes further: it verifies the Near response signature against the exact request and raw response, and shows `Response signature: verified` with `Hardware attestation: present — partial`. Full TDX/GPU/Sigstore validation is still pending the Near AI verifier, so correctness is never claimed.
+
 **One Solana token + wallet; real calls; NOT fabricated.**
 
 ## Sources (read-only, key server-side, key NOT printed)

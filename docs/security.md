@@ -1,31 +1,37 @@
-# Security review (AGENTS §16 + FOUNDER §23 + CoinGecko ToS)
+# Security review
 
 ## Trust boundaries
-- Client never sees keys; **no key in client bundle** (verified build output scan). **server-side proxy `/api/*` allowlist; no traversal; no key params; no key to Near; no key in provenance/logs.** 
-- External sources untrusted: rate-limit, availability, data-integrity, staleness, label-coverage; **no fabricated fallback; honest unknown; no silent failure.** 
-- LLM input sanitized `stripSecrets`; **no keys sent to Near;** constrained synthesis; no invented; not advice; not endorsed. 
+
+- The client never sees keys. The built client bundle contains no key.
+- All provider calls go through a server-side proxy with an allowlist. There is no path traversal and no key parameter in a request.
+- No key is sent to Near AI, and no key appears in provenance or logs.
+- External sources are untrusted: rate limits, availability, integrity, staleness and label coverage can vary. When a source fails, the app shows an honest unknown or error, never a fabricated value.
+- Model input is sanitised with `stripSecrets`. The synthesis prompt is constrained: sourced only, no invented numbers, not advice, not endorsed.
 
 ## Key hygiene
-`.env` gitignored; `.env.example` no values; keys server-side; not printed; not committed; not logged; **no reselling key; no sharing; no rate-limit workarounds; no CoinGecko webhooks-in-hackathon.** CoinGecko hackathon Analyst key own-project; not resale. 
 
-## CoinGecko ToS (https://www.coingecko.com/en/api_terms)
-- **no data resale/syndication;** own product; **no gambling;** no ads-in-data; **no endorsement/partnership claims; no public claims re CoinGecko w/o consent;** **attribution + Powered by Coingecko;** §6 caching short ≤24h encrypted delete; no copying raw; **not investment advice; not financial advice; data as-is; no liability;** user agreement + privacy; disclaim; disclose accuracy/volatility; **no scam liability;** excluded countries/sanctions; §8 security + breach reporting. 
-- **no-webhooks-in-hackathon** (would otherwise be CoinGecko feature). 
+`.env` is gitignored. `.env.example` contains names only, no values. Keys stay on the server, are never printed, committed, logged, shared or resold. There are no rate-limit workarounds and no CoinGecko webhooks in the hackathon build.
 
-## Nansen
-not advice; not copy guarantee; not endorsement; **Solana no-txn-lookup;** label coverage variance; credits; `apikey` server-side; no x402/MPP; no resale. 
+## CoinGecko terms
 
-## SoSoValue
-`x-soso-api-key` server-side; **Free 10k/mo + 100RPM; 429 backoff; ~7d news; honest no-news; no fabricated; no endorsement.** 
+See https://www.coingecko.com/en/api_terms.
 
-## Near-AI
-confidential TEE; **verification hardware + signed reply NOT truth; no key sent; `unknown` honest; no trustless-accuracy;** E2EE; key server-side. 
+- No data resale or syndication; the data is used inside our own product.
+- No gambling and no ads inside the data.
+- No endorsement or partnership claims, and no public statements about CoinGecko without consent.
+- Required attribution and "Powered by Coingecko" are shown.
+- Caching is short, at most 24 hours, with encryption and deletion. Raw data is not copied or resold.
+- Not investment or financial advice; data as-is; no liability for outcomes.
+- User agreement and privacy terms apply, with accuracy and volatility disclosed.
+- No scam liability. Excluded countries and sanctions apply.
+- Section 8 security and breach reporting are observed.
 
-## Auth / abuse / input
-read-only; **no onchain txn; no fund movement; no signing; no wallet requirement; no payment;** no PII requirement; **no scam claims;** input validated; canonical honest; no injection into LLM (strip); no secrets in prompts. 
+## Other providers
 
-## Failure
-honest `unknown`; partial-source; stale; `null value_usd`; no-news; no-perp; no advice; no fabricated; retries/backoff; no key leaks. 
+- **Nansen:** not advice, no copy-trade guarantee, no endorsement. Solana no-transaction lookup is reported honestly. Label coverage varies. The key is server-side; no x402 or MPP; no resale.
+- **SoSoValue:** key is server-side. Free tier is 10,000 calls per month and 100 requests per minute. 429 backoff, roughly seven days of news, honest no-news, no fabrication, no endorsement.
+- **Near AI:** confidential TEE. Verification checks hardware and the signed reply, not correctness. Unknown is reported honestly. No trustless-accuracy claim. No key is sent; key stays server-side.
 
-## Known risks (honest)
-multi-source reliability; rate-limits; ToS caching; verification≠correctness; perp availability; label coverage; tokenized reference; not advice; **founder must verify sanctions/excluded + real-person + live + video + no key committed before Gate 3.** 
+## Access and abuse
+
+Read-only throughout. No onchain transaction, no fund movement, no signing, no wallet requirement and no payment. No PII is required. No scam claims. Input is validated, canonical resolution stays honest, and prompts are sanitised so no secret or injection reaches the model.

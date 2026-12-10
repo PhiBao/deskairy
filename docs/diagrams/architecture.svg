@@ -1,38 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc" viewBox="0 0 920 420" width="920" height="420" font-family="ui-sans-serif, system-ui, sans-serif">
-<title id="arch-title">deskairy architecture</title>
-<desc id="arch-desc">User calls the Next.js app; a server-side allowlisted proxy reaches CoinGecko core, Nansen, SoSoValue, Near-AI and Solana-perp links; keys server-side; own scoring and provenance; Near-AI confidential synthesis; verification checks hardware and signed reply not truth; output not advice, not endorsed, attributed.</desc>
-<!-- boxes first (opaque), connectors after -->
-<!-- User -->
-<rect x="20" y="150" width="130" height="60" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="85" y="178" text-anchor="middle" font-size="13">User</text><text x="85" y="196" text-anchor="middle" font-size="10" fill="#5a6172">token / wallet</text>
-<!-- app -->
-<rect x="210" y="140" width="210" height="80" rx="6" fill="#ffffff" stroke="#1f4fd8"/><text x="315" y="172" text-anchor="middle" font-size="13" font-weight="600">deskairy (Next.js)</text><text x="315" y="190" text-anchor="middle" font-size="10" fill="#5a6172">read-only screens</text><text x="315" y="206" text-anchor="middle" font-size="10" fill="#5a6172">news homepage</text>
-<!-- proxy -->
-<rect x="480" y="140" width="220" height="110" rx="6" fill="#ffffff" stroke="#1f4fd8" stroke-width="2"/><text x="590" y="168" text-anchor="middle" font-size="13" font-weight="600">server proxy /api/*</text><text x="590" y="186" text-anchor="middle" font-size="10" fill="#5a6172">allowlist; key server-side</text><text x="590" y="202" text-anchor="middle" font-size="10" fill="#5a6172">fan-out; rate-limit; backoff</text><text x="590" y="218" text-anchor="middle" font-size="10" fill="#5a6172">own scoring + provenance</text>
-<!-- output -->
-<rect x="760" y="150" width="140" height="60" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="830" y="176" text-anchor="middle" font-size="12" font-weight="600">Output</text><text x="830" y="193" text-anchor="middle" font-size="9" fill="#5a6172">+ verify panel</text>
-<!-- near -->
-<rect x="480" y="40" width="220" height="70" rx="6" fill="#ffffff" stroke="#0f7b6c"/><text x="590" y="64" text-anchor="middle" font-size="12" font-weight="600">Near-AI confidential</text><text x="590" y="80" text-anchor="middle" font-size="10" fill="#5a6172">TEE synthesis; no key sent</text><text x="590" y="95" text-anchor="middle" font-size="9" fill="#5a6172">verify hardware + signed reply != truth</text>
-<!-- sources -->
-<rect x="20" y="280" width="150" height="44" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="95" y="307" text-anchor="middle" font-size="11">CoinGecko CORE</text>
-<rect x="180" y="280" width="110" height="44" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="235" y="307" text-anchor="middle" font-size="11">Nansen</text>
-<rect x="300" y="280" width="110" height="44" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="355" y="307" text-anchor="middle" font-size="11">SoSoValue</text>
-<rect x="420" y="280" width="110" height="44" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="475" y="307" text-anchor="middle" font-size="11">Solana-perps</text>
-<!-- keys -->
-<rect x="455" y="322" width="260" height="52" rx="6" fill="#0f7b6c"/><text x="585" y="344" text-anchor="middle" fill="#ffffff" font-size="11">keys server-side (.env only)</text><text x="585" y="362" text-anchor="middle" fill="#ffffff" font-size="11">not in client · not sent to Near</text>
-<!-- connectors (after boxes; shortened; explicit arrowheads; no marker/url) -->
-<path d="M150 180 H204" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M204 180 l-7 -4 v8 z" fill="#5a6172"/>
-<path d="M420 180 H474" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M474 180 l-7 -4 v8 z" fill="#5a6172"/>
-<path d="M700 180 H754" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M754 180 l-7 -4 v8 z" fill="#5a6172"/>
-<!-- proxy -> near -->
-<path d="M590 140 V116" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M590 116 l-4 7 h8 z" fill="#5a6172"/>
-<!-- keys -> proxy -->
-<path d="M585 322 V255" stroke="#0f7b6c" fill="none" stroke-width="1.5"/><path d="M585 255 l-4 7 h8 z" fill="#0f7b6c"/>
-<!-- sources -> proxy (each source up; horizontal into proxy bottom; arrowhead up) -->
-<path d="M95 280 V262 H474" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M474 258 l-4 7 h8 z" fill="#5a6172"/>
-<path d="M235 280 V260" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M235 258 l-4 7 h8 z" fill="#5a6172"/>
-<path d="M355 280 V260" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M355 258 l-4 7 h8 z" fill="#5a6172"/>
-<path d="M475 280 V258" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M475 258 l-4 7 h8 z" fill="#5a6172"/>
-<!-- notes -->
-<text x="20" y="408" font-size="11" fill="#5a6172">Not advice · not CoinGecko endorsement · no data resale · Powered by Coingecko · own scoring not a CoinGecko field · read-only · Solana.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="deskairy-arch-title deskairy-arch-desc" id="architecture-root">
+<title id="deskairy-arch-title">deskairy architecture</title>
+<desc id="deskairy-arch-desc">A user pastes a Solana token or wallet into the deskairy UI. A server-side allowlisted proxy calls CoinGecko, Nansen, SoSoValue and Solana perp sources, then a Near AI confidential memo. The result is a sourced view with a verification panel. Keys stay server-side.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #architecture-root { color: #14161c; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
+      #architecture-root .wrap { overflow-x: auto; }</style>
+  <marker id="architecture-arch-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#4a4f5c"/></marker>
+  <marker id="architecture-arch-arrow-accent" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0d6e6e"/></marker>
+</defs>
+
+<rect width="960" height="600" fill="#f4f2ec"/>
+
+<text x="40" y="52" font-family="'Geist Mono', monospace" font-size="8" letter-spacing="1.6" fill="#4a4f5c">DESKAIRY · ARCHITECTURE</text>
+<text x="40" y="88" font-family="'Instrument Serif', serif" font-size="26" fill="#14161c">One query, one sourced answer</text>
+
+<!-- connectors first -->
+<path d="M200 212 H250" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#architecture-arch-arrow)"/>
+<path d="M440 212 H490" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#architecture-arch-arrow)"/>
+<path d="M720 212 H786" fill="none" stroke="#0d6e6e" stroke-width="1.2" marker-end="url(#architecture-arch-arrow-accent)"/>
+<rect x="729" y="184" width="48" height="14" rx="2" fill="#f4f2ec"/>
+<text x="753" y="194" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="8" letter-spacing="0.5" fill="#0d6e6e">SOURCED</text>
+
+<!-- source bus -->
+<path d="M140 340 V324 Q140 316 148 316 H782 Q790 316 790 324 V340" fill="none" stroke="#4a4f5c" stroke-width="1.2"/>
+<path d="M360 340 V316" fill="none" stroke="#4a4f5c" stroke-width="1.2"/>
+<path d="M580 340 V316" fill="none" stroke="#4a4f5c" stroke-width="1.2"/>
+<path d="M610 316 V276" fill="none" stroke="#0d6e6e" stroke-width="1.2" marker-end="url(#architecture-arch-arrow-accent)"/>
+
+<!-- nodes -->
+<rect x="40" y="168" width="160" height="88" rx="6" fill="#4a4f5c" fill-opacity="0.10" stroke="#8b909c" stroke-width="1"/>
+<text x="120" y="206" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">You</text>
+<text x="120" y="228" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">token · wallet · ticker</text>
+
+<rect x="260" y="160" width="180" height="104" rx="6" fill="#ffffff" stroke="#14161c" stroke-width="1"/>
+<text x="350" y="200" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">deskairy UI</text>
+<text x="350" y="222" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">Next.js · read-only</text>
+<text x="350" y="242" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">news · token · memo</text>
+
+<rect x="500" y="152" width="220" height="120" rx="6" fill="#0d6e6e" fill-opacity="0.08" stroke="#0d6e6e" stroke-width="1.2"/>
+<text x="610" y="194" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Server proxy /api/*</text>
+<text x="610" y="216" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">allowlist · keys server-side</text>
+<text x="610" y="236" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">fan-out · cache · provenance</text>
+<text x="610" y="256" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">own scores labelled</text>
+
+<rect x="786" y="168" width="134" height="88" rx="6" fill="#14161c" fill-opacity="0.05" stroke="#4a4f5c" stroke-width="1"/>
+<text x="853" y="206" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Sourced view</text>
+<text x="853" y="228" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">+ verify panel</text>
+
+<rect x="40" y="340" width="200" height="64" rx="6" fill="#14161c" fill-opacity="0.03" stroke="#14161c" stroke-opacity="0.30" stroke-width="1"/>
+<text x="140" y="368" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">CoinGecko</text>
+<text x="140" y="390" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">core data · Solana onchain</text>
+
+<rect x="260" y="340" width="200" height="64" rx="6" fill="#14161c" fill-opacity="0.03" stroke="#14161c" stroke-opacity="0.30" stroke-width="1"/>
+<text x="360" y="368" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Nansen · SoSoValue</text>
+<text x="360" y="390" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">smart money · news</text>
+
+<rect x="480" y="340" width="200" height="64" rx="6" fill="#14161c" fill-opacity="0.03" stroke="#14161c" stroke-opacity="0.30" stroke-width="1"/>
+<text x="580" y="368" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Near AI</text>
+<text x="580" y="390" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">confidential memo</text>
+
+<rect x="700" y="340" width="180" height="64" rx="6" fill="#14161c" fill-opacity="0.03" stroke="#14161c" stroke-opacity="0.30" stroke-width="1"/>
+<text x="790" y="368" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Solana perps</text>
+<text x="790" y="390" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">links only · no trade</text>
+
+<!-- bottom strip -->
+<rect x="40" y="460" width="840" height="100" rx="8" fill="#14161c" fill-opacity="0.03" stroke="#d5d1c4" stroke-width="1"/>
+<text x="60" y="484" font-family="'Geist Mono', monospace" font-size="8" letter-spacing="1.6" fill="#4a4f5c">READ THIS FIRST</text>
+<text x="60" y="508" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">Keys stay on the server: .env only; never in the browser, never sent to Near AI.</text>
+<text x="60" y="530" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">Own scores are deskairy calculations, not CoinGecko fields. Read-only; no wallet signing.</text>
+<text x="60" y="552" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">Near reply signed; attestation partial. Verification ≠ truth. Not advice, not endorsed, no resale.</text>
 </svg>

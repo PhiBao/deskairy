@@ -1,22 +1,90 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Trust + provenance + verification</title>
-<style>body{background:#f7f5f1;color:#0e1116;font-family:ui-sans-serif,system-ui,sans-serif;margin:24px}h1{font-size:20px}.muted{color:#5a6172;font-size:13px}.wrap{overflow-x:auto;border:1px solid #e2ded6;border-radius:10px;background:#fff;padding:12px}</style></head><body>
-<h1>Trust: every number → source; verification ≠ truth</h1>
-<p class="muted">Question answered: where does every number come from, what does Near verification prove, and what is NOT claimed?</p>
-<div class="wrap"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="trust-title trust-desc" viewBox="0 0 900 340" width="900" height="340" font-family="ui-sans-serif, system-ui, sans-serif">
-<title id="trust-title">deskairy trust, provenance, verification</title>
-<desc id="trust-desc">Raw sources feed canonical resolution and own scoring; every claim cites exact request, source link, timestamp; Near-AI confidential synthesis; verification checks protected hardware, TLS binding, signed record, signer, image provenance; NOT model correctness; output not advice, not endorsed, attributed, no resale; honest unknown.</desc>
-<!-- boxes first -->
-<rect x="20" y="70" width="130" height="60" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="85" y="98" text-anchor="middle" font-size="11">CoinGecko core</text><text x="85" y="114" text-anchor="middle" font-size="9" fill="#5a6172">+Nansen+SoSoValue</text>
-<rect x="20" y="170" width="130" height="60" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="85" y="198" text-anchor="middle" font-size="11">Solana onchain</text><text x="85" y="214" text-anchor="middle" font-size="9" fill="#5a6172">solana; read-only</text>
-<rect x="230" y="110" width="170" height="80" rx="6" fill="#ffffff" stroke="#1f4fd8"/><text x="315" y="140" text-anchor="middle" font-size="12" font-weight="600">canonical + fusion</text><text x="315" y="158" text-anchor="middle" font-size="9" fill="#5a6172">own scoring NOT CoinGecko</text><text x="315" y="173" text-anchor="middle" font-size="9" fill="#5a6172">no fabricated; honest unknown</text>
-<rect x="480" y="110" width="170" height="80" rx="6" fill="#ffffff" stroke="#0f7b6c"/><text x="565" y="140" text-anchor="middle" font-size="12" font-weight="600">Near-AI verified memo</text><text x="565" y="158" text-anchor="middle" font-size="9" fill="#5a6172">confidential TEE; sourced</text><text x="565" y="173" text-anchor="middle" font-size="9" fill="#5a6172">no key sent; not advice</text>
-<rect x="700" y="95" width="180" height="110" rx="6" fill="#ffffff" stroke="#0e1116"/><text x="790" y="120" text-anchor="middle" font-size="11" font-weight="600">Verify panel</text><text x="790" y="137" text-anchor="middle" font-size="9" fill="#5a6172">attestation + signed record</text><text x="790" y="151" text-anchor="middle" font-size="9" fill="#5a6172">gateway signer · TLS pending</text><text x="790" y="165" text-anchor="middle" font-size="9" fill="#b3261e">hardware + sig != truth</text><text x="790" y="181" text-anchor="middle" font-size="9" fill="#5a6172">unknown honest</text>
-<rect x="180" y="228" width="540" height="52" rx="6" fill="#f7f5f1" stroke="#e2ded6"/><text x="450" y="250" text-anchor="middle" font-size="10" fill="#5a6172">provenance per claim: source + exact request (no key)</text><text x="450" y="268" text-anchor="middle" font-size="10" fill="#5a6172">+ source link + UTC time + our-score label</text>
-<!-- connectors -->
-<path d="M150 100 H224" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M224 100 l-7 -4 v8 z" fill="#5a6172"/>
-<path d="M150 200 H224" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M224 200 l-7 -4 v8 z" fill="#5a6172"/>
-<path d="M400 150 H474" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M474 150 l-7 -4 v8 z" fill="#5a6172"/>
-<path d="M650 150 H694" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M694 150 l-7 -4 v8 z" fill="#5a6172"/>
-<path d="M450 190 V228" stroke="#5a6172" fill="none" stroke-width="1.5"/><path d="M450 228 l-4 -7 h8 z" fill="#5a6172"/>
-<text x="20" y="328" font-size="11" fill="#5a6172">Powered by Coingecko · Data by Coingecko API · NOT advice · NOT endorsed · NOT resale · verification != correctness.</text>
-</svg></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deskairy trust and provenance</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html { background: #f4f2ec; }
+  body { margin: 32px; background: #f4f2ec; color: #14161c; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
+  .frame { max-width: 960px; }
+  .wrap { overflow-x: auto; }
+  svg { display: block; min-width: 960px; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="wrap">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="deskairy-trust-title deskairy-trust-desc">
+<title id="deskairy-trust-title">deskairy trust and provenance</title>
+<desc id="deskairy-trust-desc">Sources feed canonical resolution and a labelled deskairy score. A confidential Near AI memo reaches the memo page, and the verification panel checks the signed reply and hardware attestation. Each claim carries a source, exact request, source link and timestamp. Verification does not prove model correctness.</desc>
+<defs>
+  <marker id="trust-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#4a4f5c"/></marker>
+  <marker id="trust-arrow-accent" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0d6e6e"/></marker>
+</defs>
+
+<rect width="960" height="600" fill="#f4f2ec"/>
+
+<text x="40" y="52" font-family="'Geist Mono', monospace" font-size="8" letter-spacing="1.6" fill="#4a4f5c">DESKAIRY · TRUST AND PROVENANCE</text>
+<text x="40" y="88" font-family="'Instrument Serif', serif" font-size="26" fill="#14161c">Where trust comes from</text>
+
+<!-- connectors first -->
+<path d="M220 170 H244 Q252 170 252 178 V216 Q252 224 260 224 H276" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#trust-arrow)"/>
+<path d="M220 250 H276" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#trust-arrow)"/>
+<path d="M220 330 H244 Q252 330 252 322 V280 Q252 272 260 272 H276" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#trust-arrow)"/>
+<path d="M460 248 H512" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#trust-arrow)"/>
+<path d="M700 248 H756" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#trust-arrow)"/>
+<path d="M370 296 V336" fill="none" stroke="#4a4f5c" stroke-width="1.2" marker-end="url(#trust-arrow)"/>
+<path d="M610 296 V336" fill="none" stroke="#0d6e6e" stroke-width="1.2" marker-end="url(#trust-arrow-accent)"/>
+<rect x="622" y="305" width="76" height="14" rx="2" fill="#f4f2ec"/>
+<text x="660" y="315" font-family="'Geist Mono', monospace" font-size="8" letter-spacing="0.5" fill="#0d6e6e">SIGNED REPLY</text>
+
+<!-- nodes -->
+<rect x="40" y="140" width="180" height="60" rx="6" fill="rgba(20,22,28,0.03)" stroke="rgba(20,22,28,0.30)" stroke-width="1"/>
+<text x="130" y="168" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">CoinGecko core</text>
+<text x="130" y="188" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">identity · market · Solana</text>
+
+<rect x="40" y="220" width="180" height="60" rx="6" fill="rgba(20,22,28,0.03)" stroke="rgba(20,22,28,0.30)" stroke-width="1"/>
+<text x="130" y="248" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Nansen · SoSoValue</text>
+<text x="130" y="268" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">smart money · news</text>
+
+<rect x="40" y="300" width="180" height="60" rx="6" fill="rgba(20,22,28,0.03)" stroke="rgba(20,22,28,0.30)" stroke-width="1"/>
+<text x="130" y="328" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Solana onchain</text>
+<text x="130" y="348" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">read-only</text>
+
+<rect x="280" y="200" width="180" height="96" rx="6" fill="#ffffff" stroke="#14161c" stroke-width="1"/>
+<text x="370" y="238" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Canonical + fusion</text>
+<text x="370" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">resolve · join · source</text>
+<text x="370" y="280" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">no fabrication</text>
+
+<rect x="280" y="340" width="180" height="64" rx="6" fill="rgba(20,22,28,0.05)" stroke="#4a4f5c" stroke-width="1"/>
+<text x="370" y="368" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">deskairy score</text>
+<text x="370" y="390" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">our calculation, labelled</text>
+
+<rect x="520" y="200" width="180" height="96" rx="6" fill="#ffffff" stroke="#14161c" stroke-width="1"/>
+<text x="610" y="238" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Near AI memo</text>
+<text x="610" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">confidential · sourced</text>
+<text x="610" y="280" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">no key sent</text>
+
+<rect x="760" y="200" width="160" height="88" rx="6" fill="rgba(20,22,28,0.05)" stroke="#4a4f5c" stroke-width="1"/>
+<text x="840" y="238" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Memo page</text>
+<text x="840" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">sources + claims</text>
+
+<rect x="520" y="340" width="180" height="96" rx="6" fill="rgba(13,110,110,0.08)" stroke="#0d6e6e" stroke-width="1.2"/>
+<text x="610" y="368" text-anchor="middle" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#14161c">Verify panel</text>
+<text x="610" y="390" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">signature: verified</text>
+<text x="610" y="410" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">attestation: partial</text>
+<text x="610" y="428" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">correctness: not claimed</text>
+
+<!-- bottom strip -->
+<rect x="40" y="460" width="840" height="100" rx="8" fill="rgba(20,22,28,0.03)" stroke="#d5d1c4" stroke-width="1"/>
+<text x="60" y="484" font-family="'Geist Mono', monospace" font-size="8" letter-spacing="1.6" fill="#4a4f5c">EVERY CLAIM CARRIES</text>
+<text x="60" y="508" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">Source + exact request (no key) + source link + UTC time.</text>
+<text x="60" y="530" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">Own scores are labelled as deskairy calculations, not CoinGecko fields.</text>
+<text x="60" y="552" font-family="'Geist Mono', monospace" font-size="9" fill="#4a4f5c">Signature verified · attestation partial · correctness never claimed · not advice · not endorsed · no resale.</text>
+</svg>
+</div>
+</div>
+</body>
+</html>
